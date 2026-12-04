@@ -32,7 +32,8 @@ export interface ResolvedTargets {
 }
 
 export function resolveTargets(profile: Profile, t: NutritionTargets): ResolvedTargets {
-  const maint = maintenance(profile);
+  const formula = maintenance(profile);
+  const maint = t.measured?.kcal ?? formula;
   if (t.mode === 'manual') {
     return { kcal: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat, fibre: t.fibre, maintenance: maint, basis: 'Your own targets.' };
   }
@@ -53,7 +54,9 @@ export function resolveTargets(profile: Profile, t: NutritionTargets): ResolvedT
     fat,
     fibre: t.fibre,
     maintenance: maint,
-    basis: `Estimated maintenance ≈ ${maint} kcal (Mifflin–St Jeor × ${ACTIVITY_FACTOR}) + ${t.surplus} kcal for slow, lean muscle gain. This is a starting estimate — it's refined from your weight trend over weeks, never from one weigh-in.`,
+    basis: t.measured
+      ? `Maintenance ≈ ${maint} kcal, measured from your own food logs and weight trend (${t.measured.foodDays} days of food, ${t.measured.weighIns} weigh-ins, accepted ${t.measured.date}) + ${t.surplus} kcal for slow, lean muscle gain.`
+      : `Estimated maintenance ≈ ${maint} kcal (Mifflin–St Jeor × ${ACTIVITY_FACTOR}) + ${t.surplus} kcal for slow, lean muscle gain. This is a starting estimate — after 2–4 weeks of logging food and weighing in, FORM measures your real maintenance and offers an update.`,
   };
 }
 

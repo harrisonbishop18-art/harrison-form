@@ -1,3 +1,4 @@
+import { estimateExpenditure } from './expenditure';
 import { EXERCISE_MAP } from '../data/exercises';
 import { STRENGTH_ROTATION } from '../data/programme';
 import type { AppData, CheckIn, ISODate, Proposal, WeekStats } from './types';
@@ -138,9 +139,11 @@ export function weightTrend(data: AppData, days = 28, today: ISODate = toISODate
   return { slopePerWeek: Math.round((num / den) * 7 * 100) / 100, n: pts.length };
 }
 
-// Lean-gain target ≈ 0.25–0.5% bodyweight per month for a trained person.
-export const GAIN_MIN_PER_WEEK = 0.05;
+// Lean-gain band for a fairly trained lifter: ~0.5–1% bodyweight per month (Helms), aim ≈ 0.15 kg/week at 80 kg.
+export const GAIN_MIN_PER_WEEK = 0.1;
 export const GAIN_MAX_PER_WEEK = 0.2;
+/** Minimum days between calorie-target suggestions (lets a change show up in the trend). */
+export const KCAL_FREEZE_DAYS = 14;
 
 // ---------------- Proposals ----------------
 export function generateProposals(data: AppData, today: ISODate = toISODate()): Proposal[] {
@@ -162,12 +165,29 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
     status: 'pending',
   });
 
-  // 1) Calories from weight trend — only with enough weigh-ins AND good logging adherence.
+  // 1a) Measured maintenance from your own intake + weight trend (adaptive expenditure).
   const targets = resolveTargets(data.profile, data.targets);
+  const exp = data.targets.mode === 'auto' ? estimateExpenditure(data, today) : null;
+  const recentKcalChange = data.proposals.some(
+    (p) => (p.kind === 'nutrition_maint' || p.kind === 'nutrition_kcal') && (p.status === 'pending' || daysBetween(p.createdAt.slice(0, 10), today) < KCAL_FREEZE_DAYS),
+  );
+  if (exp && !recentKcalChange && (targets.maintenance === undefined || Math.abs(exp.kcal - targets.maintenance) >= 100)) {
+    const newKcal = Math.round((exp.kcal + data.targets.surplus) / 50) * 50;
+    out.push(
+      mk(
+        'nutrition_maint',
+        targets.kcal ? `Update your calorie target to ${newKcal} kcal` : `Set a calorie target of ${newKcal} kcal`,
+        `From your last ${exp.foodDays} complete food-logging days (average ${exp.avgIntake} kcal) and ${exp.weighIns} weigh-ins (trend ${exp.trendPerWeek >= 0 ? '+' : ''}${exp.trendPerWeek} kg/week), your maintenance works out at about ${exp.kcal} kcal/day${targets.maintenance ? ` — the current estimate is ${targets.maintenance}` : ''}. Adding your ${data.targets.surplus} kcal surplus gives ${newKcal}. Estimates are approximate; FORM re-checks every couple of weeks.`,
+        { kcal: exp.kcal, foodDays: exp.foodDays, weighIns: exp.weighIns },
+      ),
+    );
+  }
+
+  // 1b) Without enough food logs to measure maintenance, fall back to the weight trend alone.
   const trend = weightTrend(data, 28, today);
   const last14 = Array.from({ length: 14 }, (_, i) => addDays(today, -i - 1));
   const adherence = loggedDays(data, last14).length / 14;
-  if (targets.kcal && trend && adherence >= 0.6 && !has('nutrition_kcal')) {
+  if (!exp && !recentKcalChange && targets.kcal && trend && adherence >= 0.6 && !has('nutrition_kcal')) {
     const s = trend.slopePerWeek;
     if (s > GAIN_MAX_PER_WEEK) {
       out.push(
@@ -240,7 +260,9 @@ export function applyProposal(data: AppData, id: string, accept: boolean): void 
   if (!p) return;
   p.status = accept ? 'accepted' : 'rejected';
   if (!accept) return;
-  if (p.kind === 'nutrition_kcal') {
+  if (p.kind === 'nutrition_maint') {
+    data.targets.measured = { kcal: Number(p.payload.kcal), date: toISODate(), foodDays: Number(p.payload.foodDays), weighIns: Number(p.payload.weighIns) };
+  } else if (p.kind === 'nutrition_kcal') {
     const delta = Number(p.payload.delta) || 0;
     if (data.targets.mode === 'auto') data.targets.surplus += delta;
     else if (data.targets.kcal) data.targets.kcal += delta;
@@ -259,11 +281,15 @@ export function insights(data: AppData, today: ISODate = toISODate()): string[] 
   const logged = loggedDays(data, last7);
   if (logged.length >= 3) {
     const avgP = Math.round(logged.reduce((s, d) => s + dayTotals(data, d).protein, 0) / logged.length);
-    if (avgP < t.protein * 0.85) out.push(`Protein has averaged ${avgP} g over your last ${logged.length} logged days — below your ${t.protein} g target. An extra yoghurt or shake closes most of the gap.`);
+    const floor = Math.round(1.6 * data.profile.weightKg);
+    if (avgP < floor) out.push(`Protein has averaged ${avgP} g over your last ${logged.length} logged days — under ${floor} g (1.6 g/kg), the level below which muscle gain is likely to suffer. Your target is ${t.protein} g.`);
+    else if (avgP < t.protein * 0.92) out.push(`Protein has averaged ${avgP} g over your last ${logged.length} logged days — below your ${t.protein} g target. An extra yoghurt or shake closes most of the gap.`);
     else out.push(`Protein is on track: ${avgP} g/day average over ${logged.length} logged days.`);
   }
   const ws = weekStats(data, today);
   if (ws.progressed.length) out.push(`This week you progressed on ${ws.progressed.length} lift${ws.progressed.length === 1 ? '' : 's'}.`);
+  const exp = estimateExpenditure(data, today);
+  if (exp) out.push(`Measured maintenance: about ${exp.kcal} kcal/day (from ${exp.foodDays} food days and ${exp.weighIns} weigh-ins).`);
   const trend = weightTrend(data, 28, today);
   if (trend) out.push(`Weight trend: ${trend.slopePerWeek >= 0 ? '+' : ''}${trend.slopePerWeek} kg/week over 4 weeks (lean-gain sweet spot: +${GAIN_MIN_PER_WEEK}–${GAIN_MAX_PER_WEEK}).`);
   return out;

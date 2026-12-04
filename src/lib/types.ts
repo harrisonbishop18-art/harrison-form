@@ -207,6 +207,8 @@ export interface NutritionTargets {
   fibre: number;
   /** Extra calories applied on top of estimated maintenance in auto mode. */
   surplus: number;
+  /** Maintenance measured from your own food + weight data, once accepted. Overrides the formula in auto mode. */
+  measured?: { kcal: number; date: ISODate; foodDays: number; weighIns: number };
 }
 
 // ---------- Profile ----------
@@ -272,7 +274,7 @@ export type ProposalStatus = 'pending' | 'accepted' | 'rejected';
 export interface Proposal {
   id: string;
   createdAt: ISOTime;
-  kind: 'nutrition_kcal' | 'swap_exercise' | 'deload' | 'schedule' | 'protein';
+  kind: 'nutrition_kcal' | 'nutrition_maint' | 'swap_exercise' | 'deload' | 'schedule' | 'protein';
   title: string;
   reason: string;
   /** Machine-readable payload to apply on accept. */
