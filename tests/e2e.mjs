@@ -25,7 +25,7 @@ const step = async (name, fn) => {
     await fn();
     results.push(`  ✓ ${name}`);
   } catch (e) {
-    results.push(`  ✗ ${name}\n      ${e.message.split('\n')[0]}`);
+    results.push(`  ✗ ${name}\n      ${e.message.split('\n').slice(0, 12).join(' / ')}`);
   }
 };
 
@@ -110,6 +110,50 @@ try {
     assert.ok(d.food.some((f) => f.items.some((i) => i.name === 'Grilled chicken breast')));
   });
 
+  await step('Barcode: scan a pack photo, look it up, log it as label data', async () => {
+    await page.route('https://world.openfoodfacts.org/**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 1, product: { product_name: 'Test Oats', brands: 'Acme', serving_quantity: 40, serving_size: '40 g', nutriments: { 'energy-kcal_100g': 375, proteins_100g: 11, carbohydrates_100g: 60, fat_100g: 8, fiber_100g: 9 } } }) }));
+    await go('food');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Scan barcode' }).click()]);
+    await chooser.setFiles(new URL('./fixtures/ean13.png', import.meta.url).pathname);
+    await page.getByText('Acme Test Oats').waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Log food' }).click();
+    await page.waitForTimeout(200);
+    const d = await data();
+    const e = d.food.find((f) => f.text === 'Acme Test Oats');
+    assert.ok(e && e.source === 'label' && e.items[0].grams === 40 && e.items[0].kcal === 150, JSON.stringify(e));
+    assert.ok(e.note.includes('5000159484695'), e.note);
+  });
+
+  await step('Favourite a meal and re-log it with one tap', async () => {
+    await page.locator('.food-item', { hasText: 'Acme Test Oats' }).click();
+    await page.getByRole('button', { name: /Save as a favourite/ }).click();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await page.locator('.chip-btn.fav', { hasText: 'Acme Test Oats' }).click();
+    await page.waitForTimeout(200);
+    const d = await data();
+    assert.equal(d.food.filter((f) => f.text === 'Acme Test Oats' && f.date === date).length, 2);
+  });
+
+  await step('Copy the day before onto an empty day', async () => {
+    const before = (await data()).food.length;
+    await page.evaluate((today) => {
+      const d = JSON.parse(localStorage.getItem('form.v2'));
+      const y = new Date(today + 'T12:00:00'); y.setDate(y.getDate() - 2);
+      const ds = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+      d.food.push({ id: 'yy', date: ds, at: ds + 'T08:00:00Z', meal: 'breakfast', text: 'Porridge', items: [{ name: 'Porridge', kcal: 300, protein: 10, carbs: 50, fat: 6, fibre: 5 }], source: 'manual', input: 'text' });
+      localStorage.setItem('form.v2', JSON.stringify(d));
+    }, date);
+    await page.reload();
+    await go('food');
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await page.getByRole('button', { name: /Same as the day before/ }).click();
+    await page.waitForTimeout(200);
+    const d = await data();
+    assert.equal(d.food.length, before + 2);
+    assert.ok(d.food.some((f) => f.text === 'Porridge' && f.id !== 'yy' && f.date < date));
+  });
+
   await step('Activity: log a walk with distance', async () => {
     await go('activity');
     await page.getByRole('button', { name: /Log a walk/ }).click();
@@ -152,6 +196,8 @@ try {
       await page.reload();
       await page.waitForTimeout(200);
       assert.ok((await page.locator('.screen').count()) > 0, r);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(wide <= 0, `${r} is ${wide}px wider than the phone`);
     }
   });
 

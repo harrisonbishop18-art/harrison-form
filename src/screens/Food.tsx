@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bar, Empty, Header, Icon, Ring, Section, Segmented, Sheet, toast } from '../components/ui';
 import { update, useData } from '../lib/store';
-import type { AppData, FoodEntry, FoodItem, FoodSource, MealSlot } from '../lib/types';
+import type { AppData, FoodEntry, FoodItem, FoodSource, MealSlot, SavedMeal } from '../lib/types';
 import { addDays, prettyDate, relativeDay, toISODate, uid, weekStart } from '../lib/dates';
 import { dayEntries, dayTotals, entryTotals, estimateFromText, frequentEntries, itemFromRef, loggedDays, mealForTime, resolveTargets, roundMacros, searchFoods, sumItems } from '../lib/nutrition';
 import { compressImage, deletePhoto, getPhoto, savePhoto } from '../lib/photos';
 import { aiConfigured, callAi, AiError } from '../lib/ai';
 import { navigate } from '../lib/router';
+import { decodeBarcode, lookupBarcode, productItem, type Product } from '../lib/barcode';
 
 const MEALS: { v: MealSlot; l: string }[] = [
   { v: 'breakfast', l: 'Breakfast' },
@@ -167,11 +168,14 @@ export function EntryEditor({ entry, isNew, onDone }: { entry: FoodEntry; isNew:
         <input type="checkbox" checked={e.source === 'label'} onChange={(x) => setE({ ...e, source: x.target.checked ? 'label' : 'manual' })} />
         <span>These numbers are from a nutrition label (verified)</span>
       </label>
+      {isNew && e.source === 'ai_estimate' && e.note && <p className="callout small"><b>To sharpen this:</b>&nbsp;{e.note} Adjust the grams or values below if so.</p>}
+      {e.source === 'label' && e.note && <p className="tiny muted">{e.note}</p>}
       {e.source !== 'label' && <p className="tiny muted">Estimates are approximate. Adjust any number if you know the real quantity.</p>}
       {e.items.map((it, i) => (
         <ItemRow key={i} item={it} onChange={(x) => setItem(i, x)} onRemove={() => setE({ ...e, items: e.items.filter((_, j) => j !== i) })} />
       ))}
       <FoodSearch onAdd={(it) => setE({ ...e, items: [...e.items, it] })} />
+      <FavouriteToggle entry={e} />
       <button className="btn primary" onClick={save}>{isNew ? 'Log food' : 'Save changes'}</button>
       {!isNew && (
         <button className="btn ghost danger" onClick={() => {
@@ -185,9 +189,61 @@ export function EntryEditor({ entry, isNew, onDone }: { entry: FoodEntry; isNew:
   );
 }
 
+function FavouriteToggle({ entry }: { entry: FoodEntry }) {
+  const data = useData();
+  const key = entry.text.trim().toLowerCase();
+  const fav = data.savedMeals.find((m) => m.name.trim().toLowerCase() === key);
+  if (!entry.items.length) return null;
+  return (
+    <button className="btn secondary" onClick={() => {
+      update((d) => {
+        if (fav) d.savedMeals = d.savedMeals.filter((m) => m.id !== fav.id);
+        else d.savedMeals.unshift({ id: uid('m'), name: entry.text.trim() || 'Saved meal', items: structuredClone(entry.items), source: entry.source });
+      });
+      toast(fav ? 'Removed from favourites' : 'Saved to favourites — one tap to log it next time');
+    }}>
+      <Icon name="spark" size={16} /> {fav ? 'Remove from favourites' : 'Save as a favourite'}
+    </button>
+  );
+}
+
+// ---------------- Barcode ----------------
+function BarcodeSheet({ product, onClose, onUse }: { product: Product | null; onClose: () => void; onUse: (item: FoodItem, p: Product) => void }) {
+  const [grams, setGrams] = useState('');
+  useEffect(() => setGrams(product?.servingG ? String(product.servingG) : '100'), [product]);
+  if (!product) return null;
+  const g = Number(grams) || 0;
+  const it = productItem(product, g);
+  return (
+    <Sheet open={!!product} onClose={onClose} title="Scanned product">
+      <div className="stack">
+        <b>{product.name}</b>
+        <div className="tiny muted">Per 100 g: {Math.round(product.per100.kcal)} kcal · P {product.per100.protein} · C {product.per100.carbs} · F {product.per100.fat}</div>
+        <label className="numfield">
+          <span>How much? (g)</span>
+          <input type="number" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} aria-label="Grams" />
+        </label>
+        <div className="chips">
+          {product.servingG && <button className="chip-btn" onClick={() => setGrams(String(product.servingG))}>1 serving{product.servingLabel ? ` (${product.servingLabel})` : ''}</button>}
+          {product.servingG && <button className="chip-btn" onClick={() => setGrams(String(product.servingG! * 2))}>2 servings</button>}
+          <button className="chip-btn" onClick={() => setGrams('100')}>100 g</button>
+        </div>
+        <div className="entry-totals">
+          <div><b>{it.kcal}</b><small>kcal</small></div>
+          <div><b>{Math.round(it.protein)}g</b><small>protein</small></div>
+          <div><b>{Math.round(it.carbs)}g</b><small>carbs</small></div>
+          <div><b>{Math.round(it.fat)}g</b><small>fat</small></div>
+        </div>
+        <button className="btn primary" disabled={!g} onClick={() => onUse(it, product)}>Continue</button>
+        <p className="tiny muted">From Open Food Facts (crowd-sourced label data). Check it against the pack if something looks off.</p>
+      </div>
+    </Sheet>
+  );
+}
+
 // ---------------- Logger ----------------
 interface FoodAiResult {
-  result: { items: FoodItem[]; confidence: 'low' | 'medium' | 'high'; summary: string };
+  result: { items: FoodItem[]; confidence: 'low' | 'medium' | 'high'; summary: string; question?: string };
 }
 
 function Logger({ date, onReview }: { date: string; onReview: (e: FoodEntry) => void }) {
@@ -196,7 +252,50 @@ function Logger({ date, onReview }: { date: string; onReview: (e: FoodEntry) => 
   const [busy, setBusy] = useState(false);
   const [usedVoice, setUsedVoice] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const scanRef = useRef<HTMLInputElement>(null);
+  const [product, setProduct] = useState<Product | null>(null);
   const base = useRef('');
+
+  const findCode = async (code: string) => {
+    try {
+      const p = await lookupBarcode(code);
+      if (p) setProduct(p);
+      else toast(`No nutrition found for ${code}. Type it in instead.`);
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+  const scan = async (f?: File) => {
+    if (!f) return;
+    setBusy(true);
+    try {
+      const code = await decodeBarcode(f);
+      if (code) await findCode(code);
+      else {
+        const typed = prompt("Couldn't read the barcode. Type the numbers under it:");
+        if (typed) await findCode(typed.replace(/\D/g, ''));
+      }
+    } catch {
+      toast('Barcode scanning needs a connection the first time.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const applyProduct = (item: FoodItem, p: Product) => {
+    setProduct(null);
+    const now = new Date();
+    onReview({
+      id: uid('f'),
+      date,
+      at: date === toISODate() ? now.toISOString() : `${date}T12:00:00.000Z`,
+      meal: date === toISODate() ? mealForTime(now) : 'snack',
+      text: p.name,
+      items: [item],
+      source: 'label',
+      input: 'quick',
+      note: `Open Food Facts · ${p.code}`,
+    });
+  };
   const voice = useVoice((t, final) => {
     setText((base.current ? base.current + ' ' : '') + t);
     setUsedVoice(true);
@@ -238,6 +337,7 @@ function Logger({ date, onReview }: { date: string; onReview: (e: FoodEntry) => 
           entry.items = r.result.items.map((i) => ({ ...i, kcal: Math.round(i.kcal) }));
           entry.confidence = r.result.confidence;
           entry.source = 'ai_estimate';
+          if (r.result.question?.trim()) entry.note = r.result.question.trim();
           if (!text.trim()) entry.text = r.result.summary;
           usedAi = true;
         } catch (e) {
@@ -288,12 +388,17 @@ function Logger({ date, onReview }: { date: string; onReview: (e: FoodEntry) => 
             <Icon name="mic" /> Speak
           </button>
         )}
+        <button className="icon-pill" onClick={() => scanRef.current?.click()} aria-label="Scan barcode" disabled={busy}>
+          <Icon name="barcode" /> Scan
+        </button>
         <button className="btn primary grow" onClick={analyse} disabled={busy}>
           {busy ? 'Estimating…' : 'Estimate'}
         </button>
       </div>
       {voice.error && <p className="tiny warn">{voice.error}</p>}
       <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+      <input ref={scanRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { scan(e.target.files?.[0]); e.target.value = ''; }} />
+      <BarcodeSheet product={product} onClose={() => setProduct(null)} onUse={applyProduct} />
       <p className="tiny muted">
         {aiConfigured() ? 'AI estimates from text or photos. ' : 'Built-in estimates from text (works offline). '}
         You can edit everything before saving.
@@ -337,9 +442,29 @@ function MacroDash({ data, date }: { data: AppData; date: string }) {
   );
 }
 
+export function copyEntries(es: FoodEntry[], date: string, meal?: MealSlot) {
+  const now = new Date();
+  const today = toISODate();
+  update((d) => {
+    for (const e of es) d.food.push({ ...structuredClone(e), id: uid('f'), date, at: date === today ? now.toISOString() : `${date}T12:00:00.000Z`, meal: meal ?? e.meal, input: 'quick', photoId: undefined });
+  });
+}
+
 function DayEntries({ data, date, onEdit }: { data: AppData; date: string; onEdit: (e: FoodEntry) => void }) {
   const entries = dayEntries(data, date);
-  if (!entries.length) return <Empty icon="food" title="Nothing logged yet">Type, speak or snap your first meal above.</Empty>;
+  const today = toISODate();
+  const prev = dayEntries(data, addDays(date, -1));
+  if (!entries.length)
+    return (
+      <>
+        {prev.length > 0 && (
+          <button className="btn secondary wide" onClick={() => { copyEntries(prev, date); toast(`Copied ${prev.length} item${prev.length > 1 ? 's' : ''} from the day before`); }}>
+            Same as {date === today ? 'yesterday' : 'the day before'} ({Math.round(sumItems(prev.map(entryTotals)).kcal)} kcal)
+          </button>
+        )}
+        <Empty icon="food" title="Nothing logged yet">Type, speak, scan or snap your first meal above.</Empty>
+      </>
+    );
   return (
     <>
       {MEALS.map((m) => {
@@ -351,6 +476,9 @@ function DayEntries({ data, date, onEdit }: { data: AppData; date: string; onEdi
             <div className="meal-head">
               <h3>{m.l}</h3>
               <span className="tiny muted">{tot.kcal} kcal · {tot.protein} g protein</span>
+              {date !== today && (
+                <button className="link-btn tiny" onClick={() => { copyEntries(es, today, m.v); toast(`${m.l} copied to today`); }}>Copy to today</button>
+              )}
             </div>
             <div className="card flush list">
               {es.map((e) => {
@@ -468,6 +596,13 @@ export function FoodScreen() {
     });
     toast(`Logged ${e.text}`);
   };
+  const relogSaved = (m: SavedMeal) => {
+    const now = new Date();
+    update((d) => {
+      d.food.push({ id: uid('f'), date, at: date === today ? now.toISOString() : `${date}T12:00:00.000Z`, meal: date === today ? mealForTime(now) : 'lunch', text: m.name, items: structuredClone(m.items), source: m.source, input: 'quick' });
+    });
+    toast(`Logged ${m.name}`);
+  };
 
   return (
     <div className="screen">
@@ -486,11 +621,16 @@ export function FoodScreen() {
           </div>
           <MacroDash data={data} date={date} />
           <Logger date={date} onReview={(entry) => setReview({ entry, isNew: true })} />
-          {freq.length > 0 && (
+          {(freq.length > 0 || data.savedMeals.length > 0) && (
             <div className="quick-relog">
               <div className="tiny muted">Quick add</div>
               <div className="chips scroll">
-                {freq.map((e) => (
+                {data.savedMeals.map((m) => (
+                  <button key={m.id} className="chip-btn fav" onClick={() => relogSaved(m)}>
+                    ★ {m.name.length > 28 ? m.name.slice(0, 26) + '…' : m.name}
+                  </button>
+                ))}
+                {freq.filter((e) => !data.savedMeals.some((m) => m.name.trim().toLowerCase() === e.text.trim().toLowerCase())).map((e) => (
                   <button key={e.id} className="chip-btn" onClick={() => relog(e)}>
                     + {e.text.length > 28 ? e.text.slice(0, 26) + '…' : e.text}
                   </button>

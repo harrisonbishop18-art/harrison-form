@@ -730,3 +730,17 @@ button { touch-action: manipulation; }
 .ms-row.in .ms-fill { background: var(--accent); }
 .ms-row.over .ms-fill { background: var(--gum); }
 .ms-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ---------- Faster food logging ---------- */
+.btn.wide { width: 100%; }
+.chip-btn.fav { border-color: var(--gum); color: var(--text); }
+.meal-head { gap: 8px; }
+.meal-head .link-btn { margin-left: auto; }
+
+/* Never let tile content widen the page (4-digit kcal on a 393 pt screen). */
+.grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.grid2 > * { min-width: 0; }
+.tile-rings { gap: 8px; min-width: 0; }
+.tile-rings > :first-child { flex: none; }
+.tile-rings > div:last-child { min-width: 0; }
+.tile .small-num { font-size: clamp(22px, 7.2vw, 30px); letter-spacing: -.02em; }

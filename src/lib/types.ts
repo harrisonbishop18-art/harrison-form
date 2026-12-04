@@ -243,6 +243,13 @@ export interface RehabExercise {
   note?: string;
 }
 
+export interface SavedMeal {
+  id: string;
+  name: string;
+  items: FoodItem[];
+  source: FoodSource;
+}
+
 export interface WeighIn {
   date: ISODate;
   kg: number;
@@ -319,6 +326,8 @@ export interface AppData {
   nextKg: Record<string, number>;
   /** Week starts (Mondays) of accepted lighter weeks. */
   deloadWeeks: ISODate[];
+  /** Favourite meals for one-tap logging. */
+  savedMeals: SavedMeal[];
   workouts: WorkoutLog[];
   activities: ActivityLog[];
   days: Record<ISODate, DayStatus>;

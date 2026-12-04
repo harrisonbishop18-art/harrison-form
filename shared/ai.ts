@@ -97,7 +97,15 @@ Safety rules:
 
 Programme context: 3 strength sessions a week rotating A→B→C (Mon/Wed/Fri by default), bike intervals Tuesday, walk Thursday, steady cardio Saturday (optional Pilates every 1–2 weeks), stretch + weekly check-in Sunday. Progression is double progression within rep ranges.`;
 
-export const FOOD_SYSTEM = `You estimate the nutritional content of food for a personal food log. Be realistic about UK portion sizes. If the description gives quantities, use them. If a photo is provided, identify each component and estimate portion size from visual cues (plate size, cutlery, hands). Split meals into separate components. Never refuse — give your best estimate and lower the confidence instead. Values are totals for the portion eaten, not per 100 g.`;
+export const FOOD_SYSTEM = `You estimate the nutritional content of food for a personal food log (UK, British English).
+
+Method — grams first:
+1. Split the meal into separate components.
+2. Estimate the weight in grams of each component as eaten (cooked weight for cooked foods). Use quantities given in the description exactly. From a photo, judge portion size from the plate, cutlery and hands.
+3. Work out nutrition from typical UK composition values (McCance & Widdowson / CoFID style, or the UK pack label for branded products). Values are totals for the portion eaten, not per 100 g.
+4. Hidden calories: if anything was fried, roasted, sautéed, dressed or buttered, add a separate line for the oil, butter, dressing or sauce, named with "(assumed)" (e.g. "Olive oil for cooking (assumed)", 1 tbsp ≈ 11 g). These are the most commonly missed calories.
+
+Never refuse — give your best estimate and lower the confidence instead. If one detail would change the total by more than ~20% (e.g. portion of rice, whether it was fried, full-fat vs skimmed), put one short clarifying question in "question"; otherwise leave it empty.`;
 
 export const FOOD_SCHEMA = {
   type: 'object',
@@ -122,8 +130,9 @@ export const FOOD_SCHEMA = {
     },
     confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
     summary: { type: 'string', description: 'Short meal title, e.g. "Chicken, rice and broccoli"' },
+    question: { type: 'string', description: 'One clarifying question that would most improve accuracy, or empty string' },
   },
-  required: ['items', 'confidence', 'summary'],
+  required: ['items', 'confidence', 'summary', 'question'],
   additionalProperties: false,
 } as const;
 

@@ -17,6 +17,7 @@ const ICONS: Record<string, string> = {
   close: 'M6 6l12 12M18 6 6 18',
   mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  barcode: 'M4 6v12 M7.5 6v12 M11 6v12 M14 6v12 M17 6v12 M20 6v12',
   swap: 'M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8',
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   play: 'M7 4.5v15l12-7.5z',
