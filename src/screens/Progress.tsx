@@ -1,3 +1,4 @@
+import { HealthImportButton } from '../components/HealthImport';
 import { MUSCLE_ORDER, SET_BAND, weeklySets } from '../lib/volume';
 import { useEffect, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
@@ -108,7 +109,7 @@ export function ProgressScreen() {
         )}
       </Section>
 
-      <Section title="Body weight" action={<button className="pill" onClick={() => setWeighOpen(true)}><Icon name="plus" size={14} /> Weigh-in</button>}>
+      <Section title="Body weight" action={<div className="row" style={{ gap: 6 }}><HealthImportButton className="pill" label="Health" /><button className="pill" onClick={() => setWeighOpen(true)}><Icon name="plus" size={14} /> Weigh-in</button></div>}>
         <div className="card">
           {weighIns.length >= 2 ? (
             <LineChart points={weighIns.map((w) => ({ x: prettyDate(w.date, { day: 'numeric', month: 'short' }), y: w.kg }))} unit=" kg" ariaLabel="Body weight trend" />

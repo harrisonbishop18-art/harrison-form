@@ -1,3 +1,4 @@
+import { HealthSetup } from '../components/HealthImport';
 import { KNEE_GATES } from '../lib/knee';
 import { useEffect, useRef, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
@@ -242,6 +243,10 @@ export function SettingsScreen({ focus }: { focus?: string }) {
             </div>
           )}
         </div>
+      </Section>
+
+      <Section title="Apple Health">
+        <HealthSetup />
       </Section>
 
       <Section title="AI (optional)">
