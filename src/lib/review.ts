@@ -1,4 +1,5 @@
 import { estimateExpenditure } from './expenditure';
+import { kneeLocked } from './knee';
 import { EXERCISE_MAP } from '../data/exercises';
 import { STRENGTH_ROTATION } from '../data/programme';
 import type { AppData, CheckIn, ISODate, Proposal, WeekStats } from './types';
@@ -219,7 +220,7 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
   for (const [exId, n] of counts) {
     const ex = EXERCISE_MAP[exId];
     if (n < 2 || !ex?.alternatives?.length || has('swap_exercise', exId)) continue;
-    const alt = ex.alternatives.map((a) => EXERCISE_MAP[a]).find((a) => a && !a.needsKneeClearance);
+    const alt = ex.alternatives.map((a) => EXERCISE_MAP[a]).find((a) => a && !kneeLocked(a, data.profile));
     if (!alt) continue;
     // Find the prescribed slot this exercise fills (it may itself be a swap).
     const slot = Object.entries(data.swaps).find(([, v]) => v === exId)?.[0] ?? exId;

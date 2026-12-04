@@ -1,3 +1,4 @@
+import { KNEE_GATES } from '../lib/knee';
 import { useEffect, useRef, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
 import { Header, Icon, Section, Segmented, Sheet, toast } from '../components/ui';
@@ -174,13 +175,20 @@ export function SettingsScreen({ focus }: { focus?: string }) {
         <div className="card stack">
           <TextRow label="Shoulder notes" multiline value={p.shoulderNotes} placeholder="What aggravates it, what your physio said…" onChange={(v) => setP('shoulderNotes', v)} />
           <TextRow label="Knee notes" multiline value={p.kneeNotes} onChange={(v) => setP('kneeNotes', v)} />
-          <label className="toggle-row">
-            <input type="checkbox" checked={!!p.kneeCleared} onChange={(e) => {
-              if (e.target.checked && !confirm('Only turn this on if your physio/surgeon has cleared you for loaded knee-bending exercises (e.g. leg press, squats). Continue?')) return;
-              setP('kneeCleared', e.target.checked);
-            }} />
-            <span>My physio has cleared me for loaded knee-bending exercises (unlocks leg press / box squat as swap options — they're never added automatically)</span>
-          </label>
+          <div className="stack">
+            <div className="eyebrow">Physio clearance</div>
+            <p className="tiny muted">Each kind of knee work stays locked until your physio or surgeon has cleared it. Ticking one only unlocks those exercises as swap options — FORM never adds them to your programme or writes rehab for you.</p>
+            {KNEE_GATES.map((g) => (
+              <label key={g.id} className="toggle-row">
+                <input type="checkbox" checked={!!p.kneeClear?.[g.id]} onChange={(e) => {
+                  if (e.target.checked && !confirm(`Only turn this on if your physio/surgeon has cleared you for ${g.label.toLowerCase()} (${g.examples}). Continue?`)) return;
+                  update((d) => { d.profile.kneeClear = { ...(d.profile.kneeClear ?? {}), [g.id]: e.target.checked }; });
+                }} />
+                <span>{g.label} <span className="muted">· {g.examples}</span></span>
+              </label>
+            ))}
+          </div>
+          <TextRow label="Physio limits" value={p.kneeLimits ?? ''} placeholder="e.g. bend to 90° max, no jumping until March" onChange={(v) => setP('kneeLimits', v)} />
         </div>
       </Section>
 

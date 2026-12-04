@@ -43,7 +43,7 @@ describe('programme integrity', () => {
   it('plans 3 strength sessions, never on consecutive days, and does not auto-prescribe knee-clearance exercises', () => {
     const strengthDays = WEEK_PLAN.filter((d) => d.primary === 'strength').map((d) => d.weekday).sort();
     expect(strengthDays).toEqual([1, 3, 5]);
-    for (const s of SESSIONS) for (const b of s.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).needsKneeClearance).toBeFalsy();
+    for (const s of SESSIONS) for (const b of s.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).kneeGate).toBeFalsy();
   });
 
   it('bike interval session matches the 30-minute structure', () => {
@@ -246,5 +246,42 @@ describe('storage', () => {
     expect(d.profile.weightKg).toBe(82);
     expect(d.profile.kneeSurgeryDate).toBe('2025-12-01');
     expect(d.food).toEqual([]);
+  });
+});
+
+describe('knee safety', () => {
+  it('locks each knee category until that clearance is ticked', async () => {
+    const { kneeLocked } = await import('../src/lib/knee');
+    const d = defaultData();
+    expect(kneeLocked(getExercise('leg_press'), d.profile)).toBe(true);
+    expect(kneeLocked(getExercise('split_squat'), d.profile)).toBe(true);
+    d.profile.kneeClear = { loaded_bend: true };
+    expect(kneeLocked(getExercise('leg_press'), d.profile)).toBe(false);
+    expect(kneeLocked(getExercise('split_squat'), d.profile)).toBe(true);
+    expect(kneeLocked(getExercise('hip_thrust'), d.profile)).toBe(false);
+  });
+
+  it('migrates the old single clearance switch to loaded bending only', () => {
+    const d = normalise({ ...defaultData(), profile: { ...defaultData().profile, kneeCleared: true } });
+    expect(d.profile.kneeClear).toEqual({ loaded_bend: true });
+    expect(d.profile.kneeCleared).toBeUndefined();
+  });
+
+  it('pauses weight increases on leg lifts after a knee flag, not on upper-body lifts', async () => {
+    const { suggestionFor } = await import('../src/lib/session');
+    const today = toISODate();
+    const d = defaultData();
+    const hip = getExercise('hip_thrust');
+    const hipRx: Prescription = { exerciseId: 'hip_thrust', sets: 3, repMin: 8, repMax: 12, restSec: 120 };
+    d.workouts.push(wk(addDays(today, -3), 'strength_a', [
+      { exerciseId: 'hip_thrust', sets: sets(60, [12, 12, 12]) },
+      { exerciseId: bench.id, sets: sets(16, [12, 12, 12]) },
+    ]));
+    expect(suggestionFor(d, hip, hipRx).kind).toBe('increase');
+    d.workouts.push(wk(addDays(today, -1), 'strength_b', [{ exerciseId: 'db_rdl', sets: sets(20, [10, 10, 10]), discomfort: { area: 'knee', level: 2 } }]));
+    const s = suggestionFor(d, hip, hipRx);
+    expect(s.kind).toBe('caution');
+    expect(s.kg).toBe(60);
+    expect(suggestionFor(d, bench, rx).kind).toBe('increase');
   });
 });

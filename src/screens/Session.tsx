@@ -11,6 +11,7 @@ import { itemKey, newWorkout, slotExercise, suggestionFor, workoutFor } from '..
 import { prettyDate, relativeDay, toISODate, uid } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { beep } from '../lib/sound';
+import { gateLabel, kneeLocked } from '../lib/knee';
 import { ActivityForm } from './Activity';
 
 const BLOCK_ICON: Record<string, string> = { warmup: 'activity', shoulder: 'shoulder', main: 'train', accessory: 'train', rehab: 'knee', core: 'spark', cooldown: 'stretch', cardio: 'bike', mobility: 'stretch', pilates: 'stretch' };
@@ -509,11 +510,12 @@ function SwapSheet({ open, onClose, ex, rx, data, onPick }: { open: boolean; onC
       {!pick ? (
         <div className="list">
           {options.map((o) => (
-            <button key={o.id} className="list-item" onClick={() => setPick(o.id)} disabled={o.needsKneeClearance && !data.profile.kneeCleared}>
+            <button key={o.id} className="list-item" onClick={() => setPick(o.id)} disabled={kneeLocked(o, data.profile)}>
               <div>
                 <b>{o.name}{o.id === original.id ? ' (original)' : ''}</b>
                 <div className="tiny muted">{o.muscles.join(', ')} · {o.equipment}</div>
-                {o.needsKneeClearance && !data.profile.kneeCleared && <div className="tiny warn">Needs physio clearance for the knee (Settings → Knee)</div>}
+                {o.kneeGate && kneeLocked(o, data.profile) && <div className="tiny warn">Locked: needs physio clearance for {gateLabel(o.kneeGate).toLowerCase()} (Settings → Shoulder &amp; knee)</div>}
+                {o.kneeGate && !kneeLocked(o, data.profile) && data.profile.kneeLimits && <div className="tiny warn">Physio limits: {data.profile.kneeLimits}</div>}
               </div>
               <Icon name="chevron" size={16} />
             </button>

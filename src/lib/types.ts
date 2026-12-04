@@ -37,9 +37,14 @@ export interface Exercise {
   alternatives?: string[];
   /** Key into the animated figure library (poses.ts). */
   pose: string;
-  /** Requires explicit clearance from physio before it should be used. */
-  needsKneeClearance?: boolean;
+  /** Movement category that needs explicit physio clearance before it can be used. */
+  kneeGate?: KneeGate;
+  /** Loads the knee/legs: weight increases pause after any recent knee flag. */
+  kneeLoad?: boolean;
 }
+
+/** Knee movement categories that are locked until the user records physio clearance for each. */
+export type KneeGate = 'loaded_bend' | 'single_leg' | 'deep_flex';
 
 export interface Prescription {
   exerciseId: string;
@@ -223,8 +228,12 @@ export interface Profile {
   shoulderNotes: string;
   kneeSurgeryDate: ISODate;
   kneeNotes: string;
-  /** Set only when a physio has cleared loaded knee-bending exercises. */
+  /** @deprecated v2.0 single switch — migrated to kneeClear.loaded_bend. */
   kneeCleared?: boolean;
+  /** Physio clearance per movement category. Nothing in a category is offered until it's ticked. */
+  kneeClear?: Partial<Record<KneeGate, boolean>>;
+  /** Limits your physio gave (e.g. "bend to 90° max, no jumping"). Shown on every knee-gated exercise. */
+  kneeLimits?: string;
 }
 
 export interface RehabExercise {

@@ -8,6 +8,7 @@ import { dayTotals, resolveTargets, roundMacros } from '../lib/nutrition';
 import { navigate } from '../lib/router';
 import { inProgress, workoutFor } from '../lib/session';
 import { generateProposals } from '../lib/review';
+import { recentKneeFlag } from '../lib/knee';
 
 function greeting() {
   const h = new Date().getHours();
@@ -27,6 +28,7 @@ export function TodayScreen() {
   const t = resolveTargets(data.profile, data.targets);
   const food = roundMacros(dayTotals(data, today));
   const streak = weekStreak(data, today);
+  const kneeFlag = recentKneeFlag(data, today);
   const sc = weekStrengthCount(data, today);
   const isSunday = weekday(today) === 0;
   const checkedIn = data.checkIns.some((c) => c.weekStart === weekStart(today));
@@ -114,6 +116,13 @@ export function TodayScreen() {
           </div>
         )}
       </div>
+
+      {kneeFlag && (
+        <div className="callout knee">
+          <Icon name="knee" size={16} />
+          <p>Knee flagged {daysBetween(kneeFlag.date, today) === 0 ? 'today' : `${daysBetween(kneeFlag.date, today)} days ago`} ({kneeFlag.what}). Leg weights stay where they are until it settles. If it persists or worsens, speak to your physio.</p>
+        </div>
+      )}
 
       {catchUp && day.state !== 'done' && (
         <div className="card nudge">

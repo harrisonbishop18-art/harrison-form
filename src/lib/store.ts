@@ -44,13 +44,19 @@ export function defaultData(): AppData {
 }
 
 /** Fill any fields missing from older/partial data with defaults. */
+function migrateKnee(p: AppData['profile']): AppData['profile'] {
+  if (p.kneeCleared && !p.kneeClear) p.kneeClear = { loaded_bend: true };
+  delete p.kneeCleared;
+  return p;
+}
+
 export function normalise(raw: Partial<AppData>): AppData {
   const d = defaultData();
   return {
     ...d,
     ...raw,
     version: DATA_VERSION,
-    profile: { ...d.profile, ...(raw.profile ?? {}) },
+    profile: migrateKnee({ ...d.profile, ...(raw.profile ?? {}) }),
     settings: { ...d.settings, ...(raw.settings ?? {}) },
     targets: { ...d.targets, ...(raw.targets ?? {}) },
     swaps: raw.swaps ?? {},
