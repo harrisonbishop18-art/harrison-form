@@ -15,6 +15,20 @@ AI coach runs through a small server function on Vercel.
      *"Knee Rehab — 10 minutes. Complete your prescribed knee rehabilitation programme."*
    - Tap **Export backup** now and then, and save the file to iCloud Drive / Files.
 
+## Updating the FORM already on your phone
+
+FORM v2 lives at the same address as the first version, so the FORM icon already on your home screen opens the new
+app once it's deployed, and your existing logs are carried over automatically on first open.
+
+The home-screen **icon picture** only changes if you re-add it. Removing a home-screen app on iPhone also deletes its
+data, so do it in this order: **Settings → Export backup** (save to Files), remove the old icon, open the site in
+Safari, **Add to Home Screen**, then **Settings → Restore from backup**.
+
+## Brand
+
+Monochrome and editorial: ink and paper (dark mode is the same idea at night), a Bodoni serif for the FORM wordmark
+and titles, uppercase spaced-out labels, hairline rules and square edges. The wordmark and icon are original to FORM.
+
 ## What's in it
 
 | Tab | What it does |

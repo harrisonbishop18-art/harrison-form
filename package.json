@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "@fontsource/bodoni-moda": "^5.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

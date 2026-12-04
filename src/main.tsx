@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { getState, takeLegacyPhotos } from './lib/store';
 import { savePhoto } from './lib/photos';
+import '@fontsource/bodoni-moda/latin-500.css';
+import '@fontsource/bodoni-moda/latin-600.css';
+import '@fontsource/bodoni-moda/latin-500-italic.css';
 import './styles.css';
 
 // Load data (and migrate FORM v1 data on first run) before rendering.

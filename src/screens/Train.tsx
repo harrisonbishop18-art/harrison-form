@@ -19,7 +19,7 @@ export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
         <b>{Number(d.date.slice(8))}</b>
       </div>
       <div className="grow">
-        <b>{d.session.name}</b>
+        <b>{d.session.name.split(' — ')[0]}{d.session.name.includes(' — ') && <em> {d.session.name.split(' — ').slice(1).join(' — ')}</em>}</b>
         <div className="tiny muted">
           {mins} min · {d.session.focus}
           {d.optional.length ? ` · optional: ${d.optional.map((o) => o.short).join(', ')}` : ''}

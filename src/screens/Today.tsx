@@ -60,15 +60,14 @@ export function TodayScreen() {
 
   return (
     <div className="screen today">
+      <div className="brandbar">
+        <button className="icon-btn" onClick={() => navigate('settings')} aria-label="Settings"><Icon name="settings" /></button>
+        <span className="wordmark" aria-label="FORM">FORM</span>
+        <button className="icon-btn" onClick={() => navigate('coach')} aria-label="Coach"><Icon name="coach" /></button>
+      </div>
       <Header
         title={`${greeting()}, ${data.profile.name.split(' ')[0]}`}
         subtitle={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-        right={
-          <>
-            <button className="icon-btn" onClick={() => navigate('coach')} aria-label="Coach"><Icon name="coach" /></button>
-            <button className="icon-btn" onClick={() => navigate('settings')} aria-label="Settings"><Icon name="settings" /></button>
-          </>
-        }
       />
 
       {active && active.date !== today && (
@@ -79,7 +78,10 @@ export function TodayScreen() {
 
       <div className={`card hero type-${session.type} state-${day.state}`}>
         <div className="eyebrow">Today{day.swapped ? ' · changed' : ''}</div>
-        <h2 className="hero-title">{session.name}</h2>
+        <h2 className="hero-title">
+          {session.name.split(' — ')[0]}
+          {session.name.includes(' — ') && <em>{session.name.split(' — ').slice(1).join(' — ')}</em>}
+        </h2>
         <div className="hero-meta">
           <span><Icon name="clock" size={14} /> {mins} min</span>
           <span>{session.focus}</span>
@@ -172,6 +174,8 @@ export function TodayScreen() {
           <Icon name="download" size={14} /> {lastBackup ? 'It\'s been a while since your last backup.' : 'Tip: save a backup of your data.'} Settings → Backup
         </button>
       )}
+
+      <p className="signoff">FORM <span>·</span> Personal Training Club <span>·</span> Est. MMXXVI</p>
 
       <Sheet open={changeOpen} onClose={() => setChangeOpen(false)} title="Change today">
         <div className="stack">
