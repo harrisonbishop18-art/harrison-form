@@ -719,3 +719,14 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 .brandbar { grid-template-columns: 44px 1fr 44px; }
 html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
 button { touch-action: manipulation; }
+
+/* ---------- Sets per muscle ---------- */
+.muscle-sets { display: flex; flex-direction: column; gap: 9px; }
+.ms-row { display: grid; grid-template-columns: 86px 1fr 32px; align-items: center; gap: 10px; font-size: 13px; }
+.ms-name { color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; font-weight: 600; }
+.ms-track { position: relative; height: 8px; background: var(--card-2); overflow: hidden; }
+.ms-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.ms-fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--text-3); }
+.ms-row.in .ms-fill { background: var(--accent); }
+.ms-row.over .ms-fill { background: var(--gum); }
+.ms-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }

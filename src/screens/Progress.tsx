@@ -1,3 +1,4 @@
+import { MUSCLE_ORDER, SET_BAND, weeklySets } from '../lib/volume';
 import { useEffect, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
 import { SESSIONS } from '../data/programme';
@@ -76,6 +77,10 @@ export function ProgressScreen() {
         <div className="card">
           <BarChart bars={sessionsPerWeek} max={3} target={3} ariaLabel="Strength sessions per week, last 8 weeks" />
         </div>
+      </Section>
+
+      <Section title="Sets per muscle" action={<span className="tiny muted">last 7 days · aim {SET_BAND.min}–{SET_BAND.max}</span>}>
+        <MuscleSets data={data} />
       </Section>
 
       <Section title="Strength">
@@ -268,6 +273,30 @@ export function ExerciseDetail({ id }: { id: string }) {
       <Section title="How to">
         <div className="card"><HowTo ex={ex} /></div>
       </Section>
+    </div>
+  );
+}
+
+function MuscleSets({ data }: { data: AppData }) {
+  const sets = weeklySets(data);
+  const top = Math.max(24, ...Object.values(sets));
+  return (
+    <div className="card muscle-sets">
+      {MUSCLE_ORDER.map((m) => {
+        const n = sets[m];
+        const state = n >= SET_BAND.min && n <= SET_BAND.max ? 'in' : n > SET_BAND.max ? 'over' : 'under';
+        return (
+          <div key={m} className={`ms-row ${state}`}>
+            <span className="ms-name">{m}</span>
+            <span className="ms-track" aria-hidden="true">
+              <span className="ms-band" style={{ left: `${(SET_BAND.min / top) * 100}%`, width: `${((SET_BAND.max - SET_BAND.min) / top) * 100}%` }} />
+              <span className="ms-fill" style={{ width: `${Math.min(100, (n / top) * 100)}%` }} />
+            </span>
+            <span className="ms-num">{n}</span>
+          </div>
+        );
+      })}
+      <p className="tiny muted">Hard sets, counted ½ for muscles that only assist. Quads stay low on purpose until your physio clears loaded knee work.</p>
     </div>
   );
 }

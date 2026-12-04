@@ -1,5 +1,6 @@
 import { estimateExpenditure } from './expenditure';
 import { kneeLocked } from './knee';
+import { DELOAD_AFTER_WEEKS, DELOAD_EARLY_WEEKS, deloadTargetWeek, isDeloadWeek, weeksSinceDeload } from './deload';
 import { EXERCISE_MAP } from '../data/exercises';
 import { STRENGTH_ROTATION } from '../data/programme';
 import type { AppData, CheckIn, ISODate, Proposal, WeekStats } from './types';
@@ -253,6 +254,29 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
     );
   }
 
+  // 4) A planned lighter week every ~6 weeks of steady training, sooner if several lifts stall
+  //    or most sets are being taken to the limit.
+  if (!has('deload_week') && !isDeloadWeek(data, today) && !isDeloadWeek(data, addDays(today, 7))) {
+    const weeks = weeksSinceDeload(data, today);
+    const stalled = [...doneIds].filter((id) => EXERCISE_MAP[id]?.tracking === 'weight_reps' && isStalled(exerciseHistory(data.workouts, id), 3)).length;
+    const last2wk = recentStrength.filter((w) => daysBetween(w.date, today) <= 14).flatMap((w) => w.exercises.filter((e) => e.effort));
+    const maxed = last2wk.length >= 6 && last2wk.filter((e) => e.effort === 'max').length / last2wk.length >= 0.5;
+    const early = weeks >= DELOAD_EARLY_WEEKS && (stalled >= 2 || maxed);
+    if (weeks >= DELOAD_AFTER_WEEKS || early) {
+      const wk = deloadTargetWeek(data, today);
+      out.push(
+        mk(
+          'deload_week',
+          wk === weekStart(today) ? 'Make this a lighter week' : 'Make next week a lighter week',
+          early
+            ? `${stalled >= 2 ? `${stalled} lifts have stalled` : 'Most of your sets lately have been all-out'} after ${weeks} straight weeks of training. A lighter week — same sessions and weights, about 40% fewer sets — lets fatigue drop so progress resumes. Your streak is kept.`
+            : `You've trained ${weeks} weeks in a row. A planned lighter week — same sessions and weights, about 40% fewer sets — keeps joints (shoulder and knee included) happy and progress moving. Your streak is kept.`,
+          { weekStart: wk },
+        ),
+      );
+    }
+  }
+
   return out;
 }
 
@@ -269,6 +293,9 @@ export function applyProposal(data: AppData, id: string, accept: boolean): void 
     else if (data.targets.kcal) data.targets.kcal += delta;
   } else if (p.kind === 'swap_exercise') {
     data.swaps[String(p.payload.slotId)] = String(p.payload.to);
+  } else if (p.kind === 'deload_week') {
+    const wk = String(p.payload.weekStart);
+    if (!data.deloadWeeks.includes(wk)) data.deloadWeeks.push(wk);
   } else if (p.kind === 'deload') {
     data.nextKg[String(p.payload.exerciseId)] = Number(p.payload.kg);
   }

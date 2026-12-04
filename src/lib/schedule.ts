@@ -142,12 +142,15 @@ export function weekStrengthCount(data: AppData, anyDate: ISODate = toISODate())
 export function weekStreak(data: AppData, today: ISODate = toISODate()): number {
   let week = weekStart(today);
   let streak = 0;
-  const cur = weekStrengthCount(data, week);
-  if (cur.done >= cur.planned) streak++;
+  // A lighter (deload) week keeps the streak with any strength session done.
+  const kept = (wk: ISODate) => {
+    const c = weekStrengthCount(data, wk);
+    return c.done >= c.planned || ((data.deloadWeeks ?? []).includes(wk) && c.done >= 1);
+  };
+  if (kept(week)) streak++;
   for (let i = 0; i < 104; i++) {
     week = addDays(week, -7);
-    const c = weekStrengthCount(data, week);
-    if (c.done >= c.planned) streak++;
+    if (kept(week)) streak++;
     else break;
   }
   return streak;

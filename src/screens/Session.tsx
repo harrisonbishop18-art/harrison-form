@@ -12,6 +12,7 @@ import { prettyDate, relativeDay, toISODate, uid } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { beep } from '../lib/sound';
 import { gateLabel, kneeLocked } from '../lib/knee';
+import { deloadSession, isDeloadWeek } from '../lib/deload';
 import { ActivityForm } from './Activity';
 
 const BLOCK_ICON: Record<string, string> = { warmup: 'activity', shoulder: 'shoulder', main: 'train', accessory: 'train', rehab: 'knee', core: 'spark', cooldown: 'stretch', cardio: 'bike', mobility: 'stretch', pilates: 'stretch' };
@@ -49,7 +50,9 @@ function isItemComplete(w: WorkoutLog | undefined, rx: Prescription, ex: Exercis
 
 export function SessionScreen({ sessionId, date }: { sessionId: string; date: string }) {
   const data = useData();
-  const session = SESSION_MAP[sessionId];
+  const base = SESSION_MAP[sessionId];
+  const deload = isDeloadWeek(data, date);
+  const session = useMemo(() => (base && deload ? deloadSession(base) : base), [base, deload]);
   const workout = workoutFor(data, date, sessionId);
   const [restUntil, setRestUntil] = useState<number | null>(null);
   const [finishOpen, setFinishOpen] = useState(false);
@@ -112,6 +115,9 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
   return (
     <div className="screen session">
       <Header title={session.short} subtitle={`${relativeDay(date)} · ${prettyDate(date)}`} left={<BackBtn />} />
+      {deload && session.type === 'strength' && (
+        <div className="callout"><Icon name="spark" size={16} /><p><b>Lighter week.</b> Fewer sets on the weighted lifts, same weights, finish each set with 3–4 reps in the tank.</p></div>
+      )}
       {started && !done && (
         <div className="live-bar" role="status">
           <span className="live-dot" aria-hidden="true" />

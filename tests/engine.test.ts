@@ -285,3 +285,39 @@ describe('knee safety', () => {
     expect(suggestionFor(d, bench, rx).kind).toBe('increase');
   });
 });
+
+describe('training volume and deloads', () => {
+  it('counts weekly sets per muscle fractionally', async () => {
+    const { weeklySets } = await import('../src/lib/volume');
+    const today = toISODate();
+    const d = defaultData();
+    d.workouts.push(wk(today, 'strength_a', [
+      { exerciseId: bench.id, sets: sets(16, [10, 10, 10]) },
+      { exerciseId: 'chest_supported_row', sets: sets(20, [10, 10]) },
+    ]));
+    const v = weeklySets(d, today);
+    expect(v.Chest).toBe(3);
+    expect(v.Triceps).toBe(1.5);
+    expect(v.Back).toBeGreaterThanOrEqual(2);
+  });
+
+  it('suggests a lighter week after 6 straight training weeks, and cuts sets but not weight', async () => {
+    const { generateProposals, applyProposal } = await import('../src/lib/review');
+    const { deloadSession, isDeloadWeek } = await import('../src/lib/deload');
+    const today = toISODate();
+    const d = defaultData();
+    for (let w = 1; w <= 6; w++) for (const off of [0, 2]) d.workouts.push(wk(addDays(weekStart(today), -7 * w + off), 'strength_a', [{ exerciseId: bench.id, sets: sets(16, [10, 10, 10]) }]));
+    const p = generateProposals(d, today).find((x) => x.kind === 'deload_week');
+    expect(p).toBeTruthy();
+    d.proposals.push(p!);
+    applyProposal(d, p!.id, true);
+    expect(isDeloadWeek(d, today)).toBe(true);
+    const main = deloadSession(SESSION_MAP.strength_a).blocks.find((b) => b.kind === 'main')!;
+    const orig = SESSION_MAP.strength_a.blocks.find((b) => b.kind === 'main')!;
+    expect(main.items[0].sets).toBeLessThan(orig.items[0].sets);
+    // One session in a lighter week keeps the streak going.
+    expect(weekStreak(d, today)).toBe(0);
+    d.workouts.push(wk(weekStart(today), 'strength_a', [{ exerciseId: bench.id, sets: sets(16, [10, 10]) }]));
+    expect(weekStreak(d, today)).toBeGreaterThanOrEqual(1);
+  });
+});

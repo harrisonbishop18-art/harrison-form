@@ -283,7 +283,7 @@ export type ProposalStatus = 'pending' | 'accepted' | 'rejected';
 export interface Proposal {
   id: string;
   createdAt: ISOTime;
-  kind: 'nutrition_kcal' | 'nutrition_maint' | 'swap_exercise' | 'deload' | 'schedule' | 'protein';
+  kind: 'nutrition_kcal' | 'nutrition_maint' | 'swap_exercise' | 'deload' | 'deload_week' | 'schedule' | 'protein';
   title: string;
   reason: string;
   /** Machine-readable payload to apply on accept. */
@@ -317,6 +317,8 @@ export interface AppData {
   swaps: Record<string, string>;
   /** One-off weight overrides from accepted deload proposals: exercise id -> kg. */
   nextKg: Record<string, number>;
+  /** Week starts (Mondays) of accepted lighter weeks. */
+  deloadWeeks: ISODate[];
   workouts: WorkoutLog[];
   activities: ActivityLog[];
   days: Record<ISODate, DayStatus>;
