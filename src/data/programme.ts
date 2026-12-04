@@ -1,0 +1,361 @@
+import type { PlanDay, Prescription, SessionBlock, SessionTemplate } from '../lib/types';
+
+/*
+ Programme rationale (summarised in-app on the Train screen):
+
+ • 3 resistance sessions a week (A/B/C), full-body-leaning. Each muscle group is
+   trained ~2–3×/week at ~9–15 hard sets, which research supports as effective
+   for hypertrophy in trained-but-not-advanced lifters, while leaving 4 days
+   for cardio, walking, mobility and recovery.
+ • Double progression: work within a rep range; when every set hits the top of
+   the range with good form, the weight goes up a small step (see progression.ts).
+ • Shoulder: every session opens with cuff/scapular prep; pressing uses low
+   incline, neutral grips and machines; no behind-the-neck or heavy overhead work.
+ • Knee (patellar tendon repair, Dec 2025): lower body is hip-dominant
+   (RDL, hip thrust, back extension, pull-through). Knee-dominant work is left to
+   the prescribed rehab block until a physio clears it.
+ • Cardio: one interval bike session and one steady session a week plus walks —
+   supports leanness and heart health without eating into recovery.
+*/
+
+const p = (exerciseId: string, sets: number, rest: number, extra: Partial<Prescription> = {}): Prescription => ({
+  exerciseId,
+  sets,
+  restSec: rest,
+  ...extra,
+});
+
+const WARMUP: SessionBlock = {
+  kind: 'warmup',
+  title: 'Warm-up',
+  minutes: 5,
+  items: [p('bike_warmup', 1, 0, { seconds: 300 })],
+};
+
+const kneeRehab = (): SessionBlock => ({
+  kind: 'rehab',
+  title: 'Knee Rehab',
+  minutes: 10,
+  items: [p('knee_rehab', 1, 0, { seconds: 600 })],
+  note: 'Complete your prescribed knee rehabilitation programme.',
+});
+
+export const SESSIONS: SessionTemplate[] = [
+  {
+    id: 'strength_a',
+    name: 'Strength A — Upper + Hinge',
+    short: 'Strength A',
+    type: 'strength',
+    minutes: 60,
+    focus: 'Chest, back, hamstrings, side delts, biceps',
+    why: 'Pairs a press and a row for balanced shoulders, with a hip hinge to train the posterior chain without loading the knee.',
+    blocks: [
+      WARMUP,
+      {
+        kind: 'shoulder',
+        title: 'Shoulder preparation',
+        minutes: 5,
+        items: [
+          p('band_external_rotation', 2, 30, { repMin: 12, repMax: 12, perSide: true }),
+          p('band_pull_apart', 2, 30, { repMin: 15, repMax: 15 }),
+          p('wall_slide', 1, 0, { repMin: 8, repMax: 8 }),
+        ],
+      },
+      {
+        kind: 'main',
+        title: 'Main workout',
+        minutes: 28,
+        items: [
+          p('low_incline_db_press', 3, 120, { repMin: 8, repMax: 12, startKg: 14, note: 'Start ~14 kg per hand. Choose a weight that leaves 2 good reps in reserve.' }),
+          p('chest_supported_row', 3, 90, { repMin: 8, repMax: 12, startKg: 14 }),
+          p('db_rdl', 3, 90, { repMin: 8, repMax: 10, startKg: 16 }),
+          p('neutral_pulldown', 3, 75, { repMin: 10, repMax: 12, startKg: 40 }),
+        ],
+      },
+      {
+        kind: 'accessory',
+        title: 'Accessories',
+        minutes: 7,
+        note: 'Alternate between these two to save time.',
+        items: [
+          p('cable_lateral_raise', 2, 45, { repMin: 12, repMax: 15, perSide: true, startKg: 5 }),
+          p('incline_db_curl', 2, 45, { repMin: 10, repMax: 12, startKg: 8 }),
+        ],
+      },
+      kneeRehab(),
+      {
+        kind: 'core',
+        title: 'Core',
+        minutes: 3,
+        items: [p('dead_bug', 2, 30, { repMin: 8, repMax: 8, perSide: true })],
+      },
+      {
+        kind: 'cooldown',
+        title: 'Cooldown',
+        minutes: 3,
+        items: [p('open_book', 1, 0, { repMin: 6, repMax: 6, perSide: true }), p('hamstring_strap', 1, 0, { seconds: 30, perSide: true })],
+      },
+    ],
+  },
+  {
+    id: 'strength_b',
+    name: 'Strength B — Glutes + Push/Pull',
+    short: 'Strength B',
+    type: 'strength',
+    minutes: 60,
+    focus: 'Glutes, hamstrings, chest, back, rear delts',
+    why: 'Builds the glutes and hamstrings with knee-friendly hip extension, plus a machine press and cable row that are easy on the shoulders.',
+    blocks: [
+      WARMUP,
+      {
+        kind: 'shoulder',
+        title: 'Shoulder preparation',
+        minutes: 5,
+        items: [
+          p('band_external_rotation', 2, 30, { repMin: 12, repMax: 12, perSide: true }),
+          p('wall_slide', 2, 30, { repMin: 8, repMax: 8 }),
+        ],
+      },
+      {
+        kind: 'main',
+        title: 'Main workout',
+        minutes: 28,
+        items: [
+          p('hip_thrust', 3, 120, { repMin: 8, repMax: 12, startKg: 40, note: 'Start ~40 kg (bar + plates) or a light machine setting.' }),
+          p('machine_chest_press', 3, 90, { repMin: 8, repMax: 12, startKg: 35 }),
+          p('seated_cable_row', 3, 90, { repMin: 10, repMax: 12, startKg: 45 }),
+          p('back_extension', 2, 60, { repMin: 12, repMax: 15 }),
+        ],
+      },
+      {
+        kind: 'accessory',
+        title: 'Accessories',
+        minutes: 7,
+        note: 'Alternate between these two to save time.',
+        items: [
+          p('face_pull', 2, 45, { repMin: 15, repMax: 20, startKg: 15 }),
+          p('hammer_curl', 2, 45, { repMin: 10, repMax: 12, startKg: 10 }),
+        ],
+      },
+      kneeRehab(),
+      {
+        kind: 'core',
+        title: 'Core',
+        minutes: 3,
+        items: [p('pallof_press', 2, 30, { repMin: 10, repMax: 10, perSide: true })],
+      },
+      {
+        kind: 'cooldown',
+        title: 'Cooldown',
+        minutes: 3,
+        items: [p('figure_four', 1, 0, { seconds: 30, perSide: true }), p('standing_hip_flexor', 1, 0, { seconds: 30, perSide: true })],
+      },
+    ],
+  },
+  {
+    id: 'strength_c',
+    name: 'Strength C — Upper + Hinge',
+    short: 'Strength C',
+    type: 'strength',
+    minutes: 60,
+    focus: 'Shoulders, back, glutes, triceps, rear delts',
+    why: 'Uses the landmine press as a shoulder-friendly alternative to overhead pressing, single-arm work to fix imbalances, and a light hinge.',
+    blocks: [
+      WARMUP,
+      {
+        kind: 'shoulder',
+        title: 'Shoulder preparation',
+        minutes: 5,
+        items: [
+          p('band_external_rotation', 2, 30, { repMin: 12, repMax: 12, perSide: true }),
+          p('band_pull_apart', 2, 30, { repMin: 15, repMax: 15 }),
+        ],
+      },
+      {
+        kind: 'main',
+        title: 'Main workout',
+        minutes: 28,
+        items: [
+          p('landmine_press', 3, 60, { repMin: 8, repMax: 12, perSide: true, startKg: 10, note: 'Weight = plates added to the bar. Alternate arms; rest is between sides.' }),
+          p('one_arm_db_row', 3, 60, { repMin: 10, repMax: 12, perSide: true, startKg: 18 }),
+          p('cable_pull_through', 3, 90, { repMin: 12, repMax: 15, startKg: 20 }),
+          p('single_arm_pulldown', 2, 45, { repMin: 10, repMax: 12, perSide: true, startKg: 15 }),
+        ],
+      },
+      {
+        kind: 'accessory',
+        title: 'Accessories',
+        minutes: 7,
+        note: 'Alternate between these two to save time.',
+        items: [
+          p('rear_delt_fly', 2, 45, { repMin: 12, repMax: 15, startKg: 15 }),
+          p('rope_pushdown', 2, 45, { repMin: 10, repMax: 12, startKg: 15 }),
+        ],
+      },
+      kneeRehab(),
+      {
+        kind: 'core',
+        title: 'Core',
+        minutes: 3,
+        items: [p('side_plank', 2, 20, { seconds: 30, perSide: true })],
+      },
+      {
+        kind: 'cooldown',
+        title: 'Cooldown',
+        minutes: 3,
+        items: [p('calf_stretch', 1, 0, { seconds: 30, perSide: true }), p('doorway_pec', 1, 0, { seconds: 30, perSide: true })],
+      },
+    ],
+  },
+  {
+    id: 'bike_intervals',
+    name: 'Bike intervals — 30 min',
+    short: 'Bike intervals',
+    type: 'cardio',
+    minutes: 30,
+    focus: 'Fitness & conditioning',
+    why: 'One short interval session a week improves fitness efficiently. Seated efforts with resistance keep the knee comfortable.',
+    blocks: [
+      {
+        kind: 'cardio',
+        title: 'Intervals',
+        minutes: 30,
+        items: [p('bike_intervals', 1, 0, { seconds: 1800 })],
+        note: '5 min easy · 8 × (1 min hard / 1.5 min easy) · 5 min easy. Hard ≈ 7–8/10 effort, seated. Easy ≈ 3/10.',
+      },
+    ],
+    intervals: [
+      { label: 'Warm-up', seconds: 300, intensity: 'easy', cue: 'Easy spin, light resistance. Build gradually.' },
+      ...Array.from({ length: 8 }).flatMap((_, i) => [
+        { label: `Hard ${i + 1}/8`, seconds: 60, intensity: 'hard' as const, cue: 'Add resistance, stay seated. Effort 7–8/10 — hard but controlled.' },
+        { label: `Easy ${i + 1}/8`, seconds: 90, intensity: 'easy' as const, cue: 'Drop resistance, spin easy and recover.' },
+      ]),
+      { label: 'Cooldown', seconds: 300, intensity: 'easy', cue: 'Easy spin. Let your heart rate come down.' },
+    ],
+  },
+  {
+    id: 'bike_steady',
+    name: 'Steady bike — 35 min',
+    short: 'Steady bike',
+    type: 'cardio',
+    minutes: 35,
+    focus: 'Aerobic base',
+    why: 'Easy, conversational cardio builds your aerobic base and helps you stay lean without interfering with muscle gain.',
+    blocks: [
+      {
+        kind: 'cardio',
+        title: 'Steady ride',
+        minutes: 35,
+        items: [p('bike_steady', 1, 0, { seconds: 2100 })],
+        note: 'Effort 4–5/10 — you could hold a conversation. Swap for a 45–60 min walk any time.',
+      },
+    ],
+    intervals: [
+      { label: 'Warm-up', seconds: 300, intensity: 'easy', cue: 'Easy spin.' },
+      { label: 'Steady', seconds: 1500, intensity: 'moderate', cue: 'Conversational effort, 4–5/10. Smooth pedalling.' },
+      { label: 'Cooldown', seconds: 300, intensity: 'easy', cue: 'Ease off.' },
+    ],
+  },
+  {
+    id: 'walk',
+    name: 'Walk — 30–45 min',
+    short: 'Walk',
+    type: 'walk',
+    minutes: 40,
+    focus: 'Recovery & daily activity',
+    why: 'Walking adds activity and helps recovery between strength days without adding fatigue.',
+    blocks: [
+      {
+        kind: 'cardio',
+        title: 'Walk',
+        minutes: 40,
+        items: [p('walk', 1, 0, { seconds: 2400 })],
+        note: 'Brisk but comfortable. Log it when you\'re done.',
+      },
+    ],
+  },
+  {
+    id: 'mobility',
+    name: 'Stretch & mobility — 20 min',
+    short: 'Stretch',
+    type: 'mobility',
+    minutes: 30,
+    focus: 'Mobility, shoulders, hips + knee rehab',
+    why: 'A weekly reset for the hips, upper back and shoulders, with your knee rehab.',
+    blocks: [
+      {
+        kind: 'mobility',
+        title: 'Stretching',
+        minutes: 20,
+        items: [
+          p('cat_cow', 1, 0, { repMin: 8, repMax: 8 }),
+          p('open_book', 1, 0, { repMin: 8, repMax: 8, perSide: true }),
+          p('band_external_rotation', 1, 0, { repMin: 12, repMax: 12, perSide: true }),
+          p('standing_hip_flexor', 2, 0, { seconds: 30, perSide: true }),
+          p('hamstring_strap', 2, 0, { seconds: 30, perSide: true }),
+          p('figure_four', 2, 0, { seconds: 30, perSide: true }),
+          p('calf_stretch', 1, 0, { seconds: 30, perSide: true }),
+          p('doorway_pec', 1, 0, { seconds: 30, perSide: true }),
+        ],
+      },
+      kneeRehab(),
+    ],
+  },
+  {
+    id: 'pilates',
+    name: 'Home Pilates — 25 min',
+    short: 'Pilates',
+    type: 'pilates',
+    minutes: 25,
+    focus: 'Core control, glutes, posture',
+    why: 'Optional low-impact mat session for core control and hip strength. No kneeling-heavy or deep knee-bend work.',
+    blocks: [
+      {
+        kind: 'pilates',
+        title: 'Mat Pilates',
+        minutes: 25,
+        items: [
+          p('pilates_breathing', 1, 0, { repMin: 8, repMax: 8 }),
+          p('pilates_bridge', 2, 15, { repMin: 8, repMax: 8 }),
+          p('pilates_toe_taps', 2, 15, { repMin: 8, repMax: 8, perSide: true }),
+          p('pilates_hundred', 1, 0, { seconds: 60 }),
+          p('pilates_clam', 2, 15, { repMin: 12, repMax: 12, perSide: true }),
+          p('pilates_side_leg_lift', 2, 15, { repMin: 10, repMax: 10, perSide: true }),
+          p('pilates_swimming', 2, 20, { seconds: 30 }),
+          p('pilates_spine_twist', 1, 0, { repMin: 6, repMax: 6, perSide: true }),
+          p('hamstring_strap', 1, 0, { seconds: 30, perSide: true }),
+        ],
+      },
+    ],
+  },
+];
+
+export const SESSION_MAP: Record<string, SessionTemplate> = Object.fromEntries(SESSIONS.map((s) => [s.id, s]));
+export const STRENGTH_ROTATION = ['strength_a', 'strength_b', 'strength_c'];
+
+/** Weekly structure. 'strength' = next session in the A→B→C rotation. */
+export const WEEK_PLAN: PlanDay[] = [
+  { weekday: 1, primary: 'strength', label: 'Strength' },
+  { weekday: 2, primary: 'bike_intervals', label: 'Bike intervals', optional: ['walk'] },
+  { weekday: 3, primary: 'strength', label: 'Strength' },
+  { weekday: 4, primary: 'walk', label: 'Walk', optional: ['mobility'] },
+  { weekday: 5, primary: 'strength', label: 'Strength' },
+  { weekday: 6, primary: 'bike_steady', label: 'Steady cardio', optional: ['walk', 'pilates'] },
+  { weekday: 0, primary: 'mobility', label: 'Stretch + check-in' },
+];
+
+// ---- Time estimates ----
+const WORK_SEC_PER_SET = 40; // average time under tension + setup for a set
+
+export function itemSeconds(item: Prescription): number {
+  const sides = item.perSide ? 2 : 1;
+  if (item.exerciseId === 'knee_rehab') return item.seconds ?? 600;
+  if (item.seconds && item.sets === 1 && !item.repMin && !item.perSide) return item.seconds;
+  const work = item.seconds ? item.seconds : item.repMax ? Math.max(25, item.repMax * 3.5) : WORK_SEC_PER_SET;
+  const perSet = work * sides + item.restSec;
+  return Math.round(item.sets * perSet);
+}
+
+export function sessionSeconds(s: SessionTemplate): number {
+  return s.blocks.reduce((t, b) => t + b.items.reduce((x, i) => x + itemSeconds(i), 0), 0);
+}

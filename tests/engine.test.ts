@@ -1,0 +1,240 @@
+import { describe, expect, it } from 'vitest';
+import { getExercise, EXERCISES } from '../src/data/exercises';
+import { SESSIONS, SESSION_MAP, sessionSeconds, WEEK_PLAN } from '../src/data/programme';
+import { suggest, exerciseHistory, describeSets, isStalled, e1rm, newPRs } from '../src/lib/progression';
+import type { AppData, ExerciseLog, Prescription, WorkoutLog } from '../src/lib/types';
+import { defaultData, migrateV1, normalise } from '../src/lib/store';
+import { estimateFromText, resolveTargets, bmr } from '../src/lib/nutrition';
+import { resolveWeek, nextStrength, catchUpSuggestion } from '../src/lib/schedule';
+import { addDays, toISODate, weekStart } from '../src/lib/dates';
+
+const bench = getExercise('low_incline_db_press');
+const rx: Prescription = { exerciseId: bench.id, sets: 3, repMin: 8, repMax: 12, restSec: 120, startKg: 14 };
+
+function wk(date: string, sessionId: string, exercises: ExerciseLog[]): WorkoutLog {
+  return { id: `w-${date}-${sessionId}`, sessionId, sessionName: sessionId, date, startedAt: `${date}T10:00:00Z`, exercises, ticks: {}, status: 'done' };
+}
+const sets = (kg: number, reps: number[]) => reps.map((r) => ({ kg, reps: r, done: true }));
+
+describe('programme integrity', () => {
+  it('every prescribed exercise exists and alternatives resolve', () => {
+    for (const s of SESSIONS) for (const b of s.blocks) for (const i of b.items) expect(() => getExercise(i.exerciseId)).not.toThrow();
+    for (const e of EXERCISES) for (const a of e.alternatives ?? []) expect(() => getExercise(a), `${e.id} -> ${a}`).not.toThrow();
+  });
+
+  it('strength sessions follow the required order and include a 10-minute knee rehab block', () => {
+    const order = ['warmup', 'shoulder', 'main', 'accessory', 'rehab', 'core', 'cooldown'];
+    for (const id of ['strength_a', 'strength_b', 'strength_c']) {
+      const kinds = SESSION_MAP[id].blocks.map((b) => b.kind);
+      expect(kinds).toEqual(order);
+      const rehab = SESSION_MAP[id].blocks.find((b) => b.kind === 'rehab')!;
+      expect(rehab.minutes).toBe(10);
+    }
+  });
+
+  it('strength sessions fit roughly in 60 minutes', () => {
+    for (const id of ['strength_a', 'strength_b', 'strength_c']) {
+      const mins = sessionSeconds(SESSION_MAP[id]) / 60;
+      expect(mins).toBeGreaterThan(48);
+      expect(mins).toBeLessThan(63);
+    }
+  });
+
+  it('plans 3 strength sessions, never on consecutive days, and does not auto-prescribe knee-clearance exercises', () => {
+    const strengthDays = WEEK_PLAN.filter((d) => d.primary === 'strength').map((d) => d.weekday).sort();
+    expect(strengthDays).toEqual([1, 3, 5]);
+    for (const s of SESSIONS) for (const b of s.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).needsKneeClearance).toBeFalsy();
+  });
+
+  it('bike interval session matches the 30-minute structure', () => {
+    const iv = SESSION_MAP.bike_intervals.intervals!;
+    expect(iv.reduce((t, s) => t + s.seconds, 0)).toBe(1800);
+    expect(iv.filter((s) => s.intensity === 'hard')).toHaveLength(8);
+  });
+});
+
+describe('progressive overload', () => {
+  it('suggests a conservative start with no history', () => {
+    const s = suggest(bench, rx, []);
+    expect(s.kind).toBe('start');
+    expect(s.kg).toBe(14);
+  });
+
+  it('example from the brief: 40×10,9,8 → same weight, add reps', () => {
+    const h = exerciseHistory([wk('2026-11-30', 'strength_a', [{ exerciseId: bench.id, sets: sets(40, [10, 9, 8]) }])], bench.id);
+    const s = suggest(bench, rx, h);
+    expect(s.kind).toBe('build');
+    expect(s.kg).toBe(40);
+    expect(s.targets).toEqual([11, 10, 9]);
+  });
+
+  it('increases weight only when every set reaches the top of the range', () => {
+    const h = exerciseHistory([wk('2026-11-30', 'strength_a', [{ exerciseId: bench.id, sets: sets(20, [12, 12, 12]) }])], bench.id);
+    const s = suggest(bench, rx, h);
+    expect(s.kind).toBe('increase');
+    expect(s.kg).toBe(22);
+    const h2 = exerciseHistory([wk('2026-11-30', 'strength_a', [{ exerciseId: bench.id, sets: sets(20, [12, 12, 11]) }])], bench.id);
+    expect(suggest(bench, rx, h2).kind).toBe('build');
+  });
+
+  it('an all-out effort at the top of the range repeats once before increasing', () => {
+    const h = exerciseHistory([wk('2026-11-30', 'strength_a', [{ exerciseId: bench.id, sets: sets(20, [12, 12, 12]), effort: 'max' }])], bench.id);
+    expect(suggest(bench, rx, h).kind).toBe('repeat');
+  });
+
+  it('reduces only after two sessions below the range', () => {
+    const one = exerciseHistory([wk('2026-11-30', 'a', [{ exerciseId: bench.id, sets: sets(24, [8, 7, 6]) }])], bench.id);
+    expect(suggest(bench, rx, one).kind).toBe('repeat');
+    const two = exerciseHistory(
+      [wk('2026-11-26', 'a', [{ exerciseId: bench.id, sets: sets(24, [8, 7, 7]) }]), wk('2026-11-30', 'a', [{ exerciseId: bench.id, sets: sets(24, [8, 7, 6]) }])],
+      bench.id,
+    );
+    const s = suggest(bench, rx, two);
+    expect(s.kind).toBe('reduce');
+    expect(s.kg).toBe(22);
+  });
+
+  it('discomfort blocks increases', () => {
+    const h = exerciseHistory(
+      [wk('2026-11-30', 'a', [{ exerciseId: bench.id, sets: sets(20, [12, 12, 12]), discomfort: { area: 'shoulder', level: 1 } }])],
+      bench.id,
+    );
+    const s = suggest(bench, rx, h);
+    expect(s.kind).toBe('caution');
+    expect(s.kg).toBe(20);
+    const h2 = exerciseHistory(
+      [wk('2026-11-30', 'a', [{ exerciseId: bench.id, sets: sets(20, [12, 12, 12]), discomfort: { area: 'shoulder', level: 2 } }])],
+      bench.id,
+    );
+    expect(suggest(bench, rx, h2).kg).toBeLessThan(20);
+  });
+
+  it('ignores unfinished workouts and describes sets readably', () => {
+    const w = wk('2026-11-30', 'a', [{ exerciseId: bench.id, sets: sets(40, [10, 9, 8]) }]);
+    expect(exerciseHistory([{ ...w, status: 'in_progress' }], bench.id)).toHaveLength(0);
+    expect(describeSets(w.exercises[0], 'weight_reps')).toBe('40 kg × 10, 9, 8');
+  });
+
+  it('detects stalls and PRs', () => {
+    const hist = exerciseHistory(
+      ['2026-11-20', '2026-11-24', '2026-11-28'].map((d) => wk(d, 'a', [{ exerciseId: bench.id, sets: sets(30, [10, 9, 8]) }])),
+      bench.id,
+    );
+    expect(isStalled(hist)).toBe(true);
+    expect(e1rm(100, 1)).toBe(100);
+    const prs = newPRs({ exerciseId: bench.id, sets: sets(32, [10, 10, 9]) }, '2026-12-01', hist);
+    expect(prs).toHaveLength(1);
+  });
+});
+
+describe('nutrition', () => {
+  it('estimates calories and protein from typed text', () => {
+    const items = estimateFromText('300g chicken breast, rice and broccoli');
+    expect(items.map((i) => i.name)).toEqual(['Chicken breast (cooked)', 'White rice (cooked)', 'Broccoli']);
+    expect(items[0].grams).toBe(300);
+    expect(Math.round(items[0].protein)).toBe(93);
+  });
+
+  it('handles counts, units and unknown foods', () => {
+    const items = estimateFromText('I had 2 eggs on toast with a protein shake and some dragonfruit sorbet');
+    expect(items[0]).toMatchObject({ name: 'Egg', grams: 100 });
+    expect(items[1].name).toContain('Bread');
+    expect(items[2]).toMatchObject({ name: 'Whey protein', grams: 30 });
+    expect(items[3].unknown).toBe(true);
+    const fc = estimateFromText('fish and chips');
+    expect(fc).toHaveLength(1);
+    expect(fc[0].name).toBe('Fish and chips');
+  });
+
+  it('does not invent a calorie target without height/age/sex', () => {
+    const d = defaultData();
+    const t = resolveTargets(d.profile, d.targets);
+    expect(t.kcal).toBeUndefined();
+    expect(t.protein).toBeGreaterThan(120);
+  });
+
+  it('computes Mifflin–St Jeor targets with a modest surplus', () => {
+    const d = defaultData();
+    const profile = { ...d.profile, heightCm: 180, age: 30, sex: 'male' as const };
+    expect(bmr(profile)).toBe(1780);
+    const t = resolveTargets(profile, d.targets);
+    expect(t.maintenance).toBe(2760);
+    expect(t.kcal).toBe(2950);
+    expect(t.protein * 4 + (t.carbs ?? 0) * 4 + (t.fat ?? 0) * 9).toBeGreaterThan(2900);
+  });
+});
+
+describe('schedule & missed sessions', () => {
+  const monday = '2026-11-30';
+  const old = () => ({ ...defaultData(), createdAt: '2026-01-01T09:00:00.000Z' });
+  it('rotates A → B → C across strength days', () => {
+    const d = defaultData();
+    const week = resolveWeek(d, monday, monday);
+    expect(week.filter((x) => x.plan.primary === 'strength').map((x) => x.session.id)).toEqual(['strength_a', 'strength_b', 'strength_c']);
+  });
+
+  it('a missed session stays due rather than being skipped', () => {
+    const d = old();
+    const wed = addDays(monday, 2);
+    const week = resolveWeek(d, monday, wed);
+    expect(week[0].state).toBe('missed');
+    expect(week[2].session.id).toBe('strength_a');
+    expect(nextStrength(d, addDays(monday, 1))).toBe('strength_a');
+  });
+
+  it('offers a catch-up on a non-strength day without stacking strength days', () => {
+    const d = old();
+    const tue = addDays(monday, 1);
+    const c = catchUpSuggestion(d, tue);
+    expect(c?.sessionId).toBe('strength_a');
+    // Trained yesterday → no catch-up suggestion
+    d.workouts.push(wk(addDays(monday, 2), 'strength_a', []));
+    expect(catchUpSuggestion(d, addDays(monday, 3))).toBeNull();
+  });
+
+  it('days before the app was first used are not counted as missed', () => {
+    const d = { ...defaultData(), createdAt: new Date(2026, 11, 3, 10).toISOString() };
+    const week = resolveWeek(d, monday, addDays(monday, 4));
+    expect(week.slice(0, 3).map((x) => x.state)).toEqual(['before', 'before', 'before']);
+    expect(week[3].state).toBe('missed');
+    expect(catchUpSuggestion(d, addDays(monday, 4))).toBeNull();
+  });
+
+  it('weekStart is Monday', () => {
+    expect(weekStart('2026-12-06')).toBe('2026-11-30');
+    expect(toISODate(new Date(2026, 11, 4, 23, 30))).toBe('2026-12-04');
+  });
+});
+
+describe('storage', () => {
+  it('migrates FORM v1 data without losing it', () => {
+    const mem: Record<string, string> = {
+      formLogs: JSON.stringify([
+        { exercise: 'Incline dumbbell press', weight: 20, reps: 8, when: '2026-11-20T10:05:00.000Z' },
+        { exercise: 'Incline dumbbell press', weight: 20, reps: 10, when: '2026-11-20T10:00:00.000Z' },
+        { exercise: 'Supported split squat / prescribed alternative', weight: 10, reps: 8, when: '2026-11-20T10:00:00.000Z' },
+      ]),
+      formMeals: JSON.stringify([{ type: 'text', data: 'porridge and banana', date: '20/11/2026, 08:10:00' }]),
+      formRehab: JSON.stringify([{ name: 'Straight leg raise', detail: '3 × 15', done: false }]),
+      formActivities: JSON.stringify([{ type: 'Walk / active recovery', minutes: 40, when: '2026-11-21T10:00:00.000Z' }]),
+      bodyFeel: 'Shoulders look bigger',
+    };
+    const storage = { getItem: (k: string) => mem[k] ?? null, setItem: () => {} };
+    const { data, migrated } = migrateV1(storage, defaultData());
+    expect(migrated).toBe(true);
+    expect(data.workouts).toHaveLength(1);
+    expect(data.workouts[0].exercises[0].sets.map((s) => s.reps)).toEqual([10, 8]);
+    expect((data.legacy?.unmappedLogs as unknown[]).length).toBe(1);
+    expect(data.food[0].date).toBe('2026-11-20');
+    expect(data.rehabProgramme[0].name).toBe('Straight leg raise');
+    expect(data.activities[0].type).toBe('walk');
+    expect(data.observations[0].text).toBe('Shoulders look bigger');
+  });
+
+  it('normalise fills missing fields', () => {
+    const d = normalise({ profile: { weightKg: 82 } } as unknown as AppData);
+    expect(d.profile.weightKg).toBe(82);
+    expect(d.profile.kneeSurgeryDate).toBe('2025-12-01');
+    expect(d.food).toEqual([]);
+  });
+});

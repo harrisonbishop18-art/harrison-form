@@ -1,17 +1,59 @@
-# FORM
+# FORM — personal training, rehab & nutrition
 
-Personal training, food, shoulder and knee-rehab tracking app for Harrison.
+A private iPhone app (installable web app) for Harrison's training programme, knee rehab,
+cardio, food logging and weekly check-ins. Everything is stored on the phone; an optional
+AI coach runs through a small server function on Vercel.
 
-## Included
-- 3-day strength plan with shoulder-aware exercise choices
-- Core work built into training
-- Weekly Sunday-style check-in without body measurements or sleep/recovery questionnaires
-- Knee rehab tracker for exercises prescribed by the user's clinician
-- Meal photo logging
-- Typed food logging
-- Browser voice-to-text food logging
-- Training weights and reps history with progression guidance
-- Weekly stretching and optional Pilates
+## Using it on your iPhone
 
-## Important limitation
-This static app stores data in the browser. A direct Apple Health/HealthKit sync or live ChatGPT conversation inside the app requires a separate authenticated backend/integration and cannot be created simply by placing an OpenAI API key in a public browser app.
+1. Open **https://harrison-form.vercel.app** in **Safari**.
+2. Tap **Share → Add to Home Screen**. Open FORM from the home-screen icon from then on.
+   (Installed, it runs full-screen, works offline, and iOS won't clear its data.)
+3. In **Settings** (gear on the Today screen):
+   - Enter **height, age and sex** if you want a calorie target. Without them FORM only sets a protein target, so it doesn't invent a calorie figure.
+   - Open **Knee rehab programme** and enter the exercises your physio gave you. Until you do, every session shows
+     *"Knee Rehab — 10 minutes. Complete your prescribed knee rehabilitation programme."*
+   - Tap **Export backup** now and then, and save the file to iCloud Drive / Files.
+
+## What's in it
+
+| Tab | What it does |
+|---|---|
+| **Today** | Today's session with why it's there, start button, skip/change, catch-up suggestions for missed sessions, food and week summary, Sunday check-in reminder. |
+| **Train** | The week (Mon/Wed/Fri strength A/B/C, Tue bike intervals, Thu walk, Sat steady bike + optional Pilates every 1–2 weeks, Sun stretch + check-in). Each strength session follows Warm-up → Shoulder prep → Main → Accessories → Knee rehab (10 min) → Core → Cooldown. Every exercise has sets, reps, rest, a suggested weight, last time, an animated demo, step-by-step instructions, shoulder/knee notes, and logging underneath it. Guided interval timer for the bike. |
+| **Nutrition** | Log by typing, speaking (iPhone dictation) or a photo (photo estimates need the AI coach set up). Calories, protein, carbs, fat and fibre per meal and per day; every number is editable. Each entry is marked **Estimate** or **Label** (verified from a nutrition label). History, 14-day protein chart, weekly averages, frequent foods for one-tap re-logging. |
+| **Activity** | Walks, bike, swimming, etc. with type, duration, distance, effort and notes. |
+| **Progress** | Strength trends and personal bests per exercise, sessions per week, bodyweight trend, body notes in your own words, check-in history and patterns, and **suggestions** (calorie or exercise changes) that you accept or reject. Nothing changes automatically. |
+
+**Progressive overload:** weights only go up when you hit the top of the rep range on every set without discomfort. If
+you flag discomfort the weight is held, two sessions under the range reduce it, and a stall over several sessions
+suggests a lighter week.
+
+## AI coach (optional)
+
+The app works fully without this. To turn it on:
+
+1. Get an API key at console.anthropic.com.
+2. In Vercel → project **harrison-form** → Settings → Environment Variables, add:
+   - `ANTHROPIC_API_KEY`: your key
+   - `FORM_ACCESS_CODE`: any passcode you choose (it stops other people using your key)
+   - optionally `FORM_AI_MODEL` (defaults to `claude-opus-5-5`)
+3. Redeploy, then enter the passcode in FORM → Settings → AI coach → **Test**.
+
+The coach reads your logged data through tools, so it answers from your real numbers and says so when data is missing.
+It doesn't diagnose; for pain it advises stopping and checking with your physio. Typical personal use costs a few
+pounds a month at most (see `docs/ARCHITECTURE.md`).
+
+## Development
+
+```bash
+npm install
+npm run dev        # local dev server
+npm test           # engine unit tests (progression, schedule, nutrition, storage)
+npm run build      # typecheck + production build
+npm run e2e        # end-to-end test on an emulated iPhone (run after build)
+```
+
+Stack: Vite + React + TypeScript, deployed as static files plus one serverless function (`api/ai.ts`) on Vercel.
+Data lives in `localStorage` (`form.v2`) with meal photos in IndexedDB. Data from the first FORM version is migrated
+automatically on first load. See `docs/ARCHITECTURE.md` and `docs/REQUIREMENTS.md`.
