@@ -60,7 +60,7 @@ export function normalise(raw: Partial<AppData>): AppData {
     activities: raw.activities ?? [],
     food: raw.food ?? [],
     weighIns: raw.weighIns ?? [],
-    checkIns: raw.checkIns ?? [],
+    checkIns: (raw.checkIns ?? []).map((c) => ({ ...c, answers: c.answers ?? {}, stats: c.stats ?? { strengthDone: 0, strengthPlanned: 3, cardioMinutes: 0, walkMinutes: 0, activeDays: 0, foodDaysLogged: 0, progressed: [], stalled: [], discomfort: [], rehabDone: 0 } })),
     observations: raw.observations ?? [],
     proposals: raw.proposals ?? [],
     coach: raw.coach ?? [],

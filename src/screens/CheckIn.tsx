@@ -62,7 +62,7 @@ export function CheckInScreen() {
 
   return (
     <div className="screen checkin">
-      <Header title="Weekly check-in" subtitle={`Week of ${prettyDate(ws)}`} left={<button className="icon-btn" onClick={() => history.back()} aria-label="Back"><Icon name="back" /></button>} />
+      <Header title="Check-in" subtitle={`Week of ${prettyDate(ws)}`} left={<button className="icon-btn" onClick={() => history.back()} aria-label="Back"><Icon name="back" /></button>} />
 
       {step === -1 && (
         <div className="card">
@@ -73,7 +73,7 @@ export function CheckInScreen() {
             <div><b>{stats.avgProtein ?? '—'}</b><small>avg protein g</small></div>
             <div><b>{stats.rehabDone}</b><small>rehab sessions</small></div>
           </div>
-          {stats.progressed.length > 0 && <p className="small">📈 Progressed: {stats.progressed.join(', ')}</p>}
+          {stats.progressed.length > 0 && <p className="small">Progressed: {stats.progressed.join(', ')}</p>}
           {stats.discomfort.length > 0 && <p className="small">⚑ Discomfort flagged: {stats.discomfort.join(', ')}</p>}
           <p className="muted small">A few quick questions — answer in your own words, as briefly as you like. Skip anything.</p>
           <button className="btn primary big" onClick={() => setStep(0)}>Let's go</button>

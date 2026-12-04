@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { SESSIONS, SESSION_MAP, sessionSeconds } from '../data/programme';
+import { SESSIONS, SESSION_MAP, sessionMinutes } from '../data/programme';
 import { Header, Icon, Ring, Sheet, toast } from '../components/ui';
 import { update, useData } from '../lib/store';
-import { catchUpSuggestion, resolveWeek, weekStrengthCount } from '../lib/schedule';
+import { catchUpSuggestion, resolveWeek, weekStrengthCount, weekStreak } from '../lib/schedule';
 import { daysBetween, toISODate, WD_SHORT, weekday, weekStart } from '../lib/dates';
 import { dayTotals, resolveTargets, roundMacros } from '../lib/nutrition';
 import { navigate } from '../lib/router';
@@ -26,6 +26,7 @@ export function TodayScreen() {
   const [changeOpen, setChangeOpen] = useState(false);
   const t = resolveTargets(data.profile, data.targets);
   const food = roundMacros(dayTotals(data, today));
+  const streak = weekStreak(data, today);
   const sc = weekStrengthCount(data, today);
   const isSunday = weekday(today) === 0;
   const checkedIn = data.checkIns.some((c) => c.weekStart === weekStart(today));
@@ -33,7 +34,7 @@ export function TodayScreen() {
   const lastBackup = data.settings.lastBackupAt;
   const hasData = data.workouts.length + data.food.length > 5;
   const needsBackup = hasData && (!lastBackup || daysBetween(lastBackup.slice(0, 10), today) > 14);
-  const mins = session.type === 'strength' ? Math.round(sessionSeconds(session) / 60) : session.minutes;
+  const mins = sessionMinutes(session);
 
   const setSwap = (id: string | null) =>
     update((d) => {
@@ -154,6 +155,7 @@ export function TodayScreen() {
             ))}
           </div>
           <div className="tiny muted">{sc.done}/{sc.planned} strength sessions</div>
+          {streak > 0 && <div className="streak">{streak}-week streak</div>}
           <span className="tile-cta">Log activity →</span>
         </button>
       </div>

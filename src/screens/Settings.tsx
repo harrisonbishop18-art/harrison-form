@@ -157,7 +157,7 @@ export function SettingsScreen({ focus }: { focus?: string }) {
             <NumRow label="Height" value={p.heightCm} suffix="cm" onChange={(v) => setP('heightCm', v)} placeholder="e.g. 180" />
             <NumRow label="Age" value={p.age} onChange={(v) => setP('age', v)} placeholder="e.g. 30" />
             <label className="numfield">
-              <span>Sex (for calorie maths)</span>
+              <span>Sex</span>
               <select value={p.sex ?? ''} onChange={(e) => setP('sex', e.target.value || undefined)}>
                 <option value="">—</option>
                 <option value="male">Male</option>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { SESSIONS, SESSION_MAP, sessionSeconds } from '../data/programme';
-import { fmtClock, fmtMin, Header, Icon, Section, Sheet, toast } from '../components/ui';
+import { SESSIONS, SESSION_MAP, sessionMinutes } from '../data/programme';
+import { useWakeLock } from '../lib/wakeLock';
+import { fmtClock, Header, Icon, Section, Sheet, toast } from '../components/ui';
 import { useData } from '../lib/store';
 import { resolveWeek, weekStrengthCount, type ResolvedDay } from '../lib/schedule';
 import { addDays, prettyDate, toISODate, WD_SHORT, weekday, weekStart } from '../lib/dates';
@@ -11,7 +12,7 @@ import { ActivityForm } from './Activity';
 const STATE_LABEL: Record<string, string> = { done: 'Done', skipped: 'Skipped', missed: 'Missed', today: 'Today', upcoming: '', before: '' };
 
 export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
-  const mins = d.session.type === 'strength' ? Math.round(sessionSeconds(d.session) / 60) : d.session.minutes;
+  const mins = sessionMinutes(d.session);
   return (
     <button className={`day-row state-${d.state}`} onClick={onOpen}>
       <div className="day-date">
@@ -21,11 +22,11 @@ export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
       <div className="grow">
         <b>{d.session.name.split(' — ')[0]}{d.session.name.includes(' — ') && <em> {d.session.name.split(' — ').slice(1).join(' — ')}</em>}</b>
         <div className="tiny muted">
-          {mins} min · {d.session.focus}
+          {mins} min
           {d.optional.length ? ` · optional: ${d.optional.map((o) => o.short).join(', ')}` : ''}
         </div>
       </div>
-      {d.state !== 'upcoming' && <span className={`badge badge-${d.state}`}>{d.state === 'done' ? <Icon name="check" size={14} /> : null}{STATE_LABEL[d.state]}</span>}
+      {d.state !== 'upcoming' && d.state !== 'before' && <span className={`badge badge-${d.state}`}>{d.state === 'done' ? <Icon name="check" size={14} /> : null}{STATE_LABEL[d.state]}</span>}
       <Icon name="chevron" size={16} />
     </button>
   );
@@ -65,7 +66,7 @@ export function TrainScreen() {
             <button key={s.id} className="session-tile" onClick={() => navigate(`session/${s.id}/${today}`)}>
               <span className={`tile-type type-${s.type}`}>{s.type}</span>
               <b>{s.short}</b>
-              <small>{s.type === 'strength' ? fmtMin(sessionSeconds(s)) : `${s.minutes} min`}</small>
+              <small>{sessionMinutes(s)} min</small>
             </button>
           ))}
         </div>
@@ -148,6 +149,7 @@ export function IntervalScreen({ sessionId, date }: { sessionId: string; date: s
     }
   }, [idx, lastIdx, timer, finished, steps]);
 
+  useWakeLock(!!timer && !timer.pausedAt);
   if (!session || !steps.length) return <div className="screen"><Header title="No timer for this session" /></div>;
 
   const running = timer && !timer.pausedAt;

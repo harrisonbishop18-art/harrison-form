@@ -412,10 +412,10 @@ function History({ data, onPickDay }: { data: AppData; onPickDay: (d: string) =>
         </div>
       </Section>
       <Section title="Weekly averages">
-        <div className="card flush">
+        <div className="card flush table-wrap">
           <table className="table">
             <thead>
-              <tr><th>Week</th><th>Days</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th></tr>
+              <tr><th>Week</th><th>Days</th><th>kcal</th><th>Prot g</th><th>Carb g</th><th>Fat g</th></tr>
             </thead>
             <tbody>
               {weeks.map((w, i) => (

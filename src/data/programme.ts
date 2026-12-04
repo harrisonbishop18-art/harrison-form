@@ -209,7 +209,7 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'bike_intervals',
-    name: 'Bike intervals — 30 min',
+    name: 'Bike intervals — 8 × 1 min hard',
     short: 'Bike intervals',
     type: 'cardio',
     minutes: 30,
@@ -235,7 +235,7 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'bike_steady',
-    name: 'Steady bike — 35 min',
+    name: 'Steady bike — Easy aerobic ride',
     short: 'Steady bike',
     type: 'cardio',
     minutes: 35,
@@ -258,7 +258,7 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'walk',
-    name: 'Walk — 30–45 min',
+    name: 'Walk — Brisk, easy pace',
     short: 'Walk',
     type: 'walk',
     minutes: 40,
@@ -276,7 +276,7 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'mobility',
-    name: 'Stretch & mobility — 20 min',
+    name: 'Stretch & mobility — Hips, back + shoulders',
     short: 'Stretch',
     type: 'mobility',
     minutes: 30,
@@ -303,7 +303,7 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'pilates',
-    name: 'Home Pilates — 25 min',
+    name: 'Home Pilates — Core + glutes',
     short: 'Pilates',
     type: 'pilates',
     minutes: 25,
@@ -354,6 +354,11 @@ export function itemSeconds(item: Prescription): number {
   const work = item.seconds ? item.seconds : item.repMax ? Math.max(25, item.repMax * 3.5) : WORK_SEC_PER_SET;
   const perSet = work * sides + item.restSec;
   return Math.round(item.sets * perSet);
+}
+
+/** Minutes shown everywhere: strength is timed from its exercises; other sessions use their stated length. */
+export function sessionMinutes(s: SessionTemplate): number {
+  return s.type === 'strength' ? Math.round(sessionSeconds(s) / 60) : s.minutes;
 }
 
 export function sessionSeconds(s: SessionTemplate): number {

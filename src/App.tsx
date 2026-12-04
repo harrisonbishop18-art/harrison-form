@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Icon, Toaster, toast } from './components/ui';
 import { useRoute, navigate } from './lib/router';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { getSaveError, useData } from './lib/store';
 import { TodayScreen } from './screens/Today';
 import { TrainScreen, IntervalScreen } from './screens/Train';
@@ -52,7 +53,7 @@ export function App() {
 
   return (
     <div className={`app ${hideTabs ? 'no-tabs' : ''}`}>
-      <main>{screen}</main>
+      <main><ErrorBoundary key={[route, a, b].join('/')}>{screen}</ErrorBoundary></main>
       {!hideTabs && (
         <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (

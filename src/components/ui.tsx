@@ -215,7 +215,7 @@ export function NumField({ value, onChange, placeholder, step = 1, label, suffix
 
 export function fmtMin(sec: number) {
   const m = Math.round(sec / 60);
-  if (m < 60) return `${m} min`;
+  if (m < 90) return `${m} min`;
   return `${Math.floor(m / 60)} h ${m % 60} min`;
 }
 

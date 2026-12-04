@@ -5,7 +5,7 @@ import { suggest, exerciseHistory, describeSets, isStalled, e1rm, newPRs } from 
 import type { AppData, ExerciseLog, Prescription, WorkoutLog } from '../src/lib/types';
 import { defaultData, migrateV1, normalise } from '../src/lib/store';
 import { estimateFromText, resolveTargets, bmr } from '../src/lib/nutrition';
-import { resolveWeek, nextStrength, catchUpSuggestion } from '../src/lib/schedule';
+import { resolveWeek, nextStrength, catchUpSuggestion, weekStreak } from '../src/lib/schedule';
 import { addDays, toISODate, weekStart } from '../src/lib/dates';
 
 const bench = getExercise('low_incline_db_press');
@@ -198,6 +198,16 @@ describe('schedule & missed sessions', () => {
     expect(week.slice(0, 3).map((x) => x.state)).toEqual(['before', 'before', 'before']);
     expect(week[3].state).toBe('missed');
     expect(catchUpSuggestion(d, addDays(monday, 4))).toBeNull();
+  });
+
+  it('counts consecutive full weeks as a streak', () => {
+    const d = old();
+    for (const wkStart of ['2026-11-16', '2026-11-23']) for (const off of [0, 2, 4]) d.workouts.push(wk(addDays(wkStart, off), 'strength_a', []));
+    // Current week (30 Nov) has only one session so far: streak still 2, not broken.
+    d.workouts.push(wk('2026-11-30', 'strength_a', []));
+    expect(weekStreak(d, '2026-12-02')).toBe(2);
+    for (const off of [2, 4]) d.workouts.push(wk(addDays('2026-11-30', off), 'strength_a', []));
+    expect(weekStreak(d, '2026-12-05')).toBe(3);
   });
 
   it('weekStart is Monday', () => {

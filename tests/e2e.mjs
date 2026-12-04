@@ -196,6 +196,18 @@ try {
     await c2.close();
   });
 
+  await step('Older data without check-in stats still opens Progress (no crash screen)', async () => {
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('form.v2'));
+      d.checkIns.push({ id: 'old', date: '2026-11-01', weekStart: '2026-10-26', answers: { training: 'ok' } });
+      localStorage.setItem('form.v2', JSON.stringify(d));
+    });
+    await page.reload();
+    await go('progress');
+    assert.equal(await page.getByText("This screen couldn't load").count(), 0);
+    await page.getByText(/Week of/).first().waitFor();
+  });
+
   await step('No console errors', async () => {
     assert.deepEqual(errors, []);
   });

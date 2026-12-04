@@ -96,7 +96,7 @@ export function BarChart({ bars, max, target, unit = '', ariaLabel }: { bars: { 
             <div className="bars-track">
               <div className="bars-fill" style={{ height: `${(b.value / top) * 100}%` }} />
             </div>
-            <small>{b.label}</small>
+            <small>{bars.length > 6 && i % 2 === 1 && i !== bars.length - 1 ? '\u00a0' : b.label}</small>
           </button>
         ))}
       </div>

@@ -144,7 +144,7 @@ export function ProgressScreen() {
               <details key={c.id} className="checkin-item">
                 <summary>
                   <b>Week of {prettyDate(c.weekStart)}</b>
-                  <span className="tiny muted">{c.stats.strengthDone}/{c.stats.strengthPlanned} sessions</span>
+                  {c.stats && <span className="tiny muted">{c.stats.strengthDone}/{c.stats.strengthPlanned} sessions</span>}
                 </summary>
                 {c.aiSummary && <div className="ai-summary">{c.aiSummary}</div>}
                 {c.summary && <p className="small">{c.summary}</p>}
@@ -247,7 +247,7 @@ export function ExerciseDetail({ id }: { id: string }) {
       )}
       <Section title="History">
         {hist.length ? (
-          <div className="card flush">
+          <div className="card flush table-wrap">
             <table className="table">
               <thead><tr><th>Date</th><th>Sets</th><th>Effort</th></tr></thead>
               <tbody>

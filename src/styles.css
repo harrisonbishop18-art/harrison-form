@@ -1,29 +1,33 @@
 /* FORM — brand system. Monochrome, editorial, sharp.
    Paper + ink, a fashion serif for display, uppercase spaced-out labels, hairline rules. */
 :root {
-  --bg: #0a0a0a;
-  --bg-2: #141414;
-  --card: #0f0f0f;
-  --card-2: #181818;
-  --line: #232323;
-  --line-2: #363636;
-  --text: #f2efe8;
-  --text-2: #b5b0a6;
-  --text-3: #7a766e;
-  --accent: #f2efe8;
-  --accent-ink: #0a0a0a;
+  --bg: #0b100d;
+  --bg-2: #131a16;
+  --card: #101612;
+  --card-2: #18201b;
+  --line: #222c26;
+  --line-2: #34413a;
+  --text: #eee9dc;
+  --text-2: #b3b2a5;
+  --text-3: #78806f;
+  --accent: #eee9dc;
+  --accent-ink: #1f3a2c;
   --accent-soft: rgba(242, 239, 232, 0.07);
-  --protein: #f2efe8;
+  --protein: #eee9dc;
   --carbs: #a39a88;
   --fat: #7d776c;
-  --fibre: #86a891;
-  --warn: #d9a35b;
+  --fibre: #8fb59b;
+  --warn: #d8b47a;
   --warn-soft: rgba(217, 163, 91, 0.1);
   --danger: #e07a6e;
   --success: #86b89a;
   --success-soft: rgba(134, 184, 154, 0.1);
   --shoulder: #b5b0a6;
-  --knee: #d9a35b;
+  --knee: #d8b47a;
+  --brand: #2e4b3c;
+  --brand-ink: #eee9dc;
+  --brand-deep: #223a2e;
+  --gum: #d8b47a;
   --r: 2px;
   --r-pill: 0px;
   --radius: 2px;
@@ -39,17 +43,19 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --bg: #f4f2ed; --bg-2: #ebe8e1; --card: #faf9f6; --card-2: #f0ede7; --line: #dcd8cf; --line-2: #c4bfb3;
-    --text: #0d0d0d; --text-2: #4a4843; --text-3: #8a867d; --accent: #0d0d0d; --accent-ink: #f4f2ed; --accent-soft: rgba(13,13,13,.05);
-    --protein: #0d0d0d; --carbs: #a39a88; --fat: #6f6a60; --fibre: #4f6b55; --warn: #8f5512; --warn-soft: rgba(143,85,18,.08);
+    --bg: #f2eee4; --bg-2: #e8e3d6; --card: #f9f7f1; --card-2: #eeeadf; --line: #dbd5c6; --line-2: #c3bcaa;
+    --text: #121a15; --text-2: #46504a; --text-3: #858a80; --accent: #2e4b3c; --accent-ink: #f2eee4; --accent-soft: rgba(46,75,60,.07);
+    --brand: #2e4b3c; --brand-ink: #f2eee4; --brand-deep: #223a2e; --gum: #b98d4a;
+    --protein: #2e4b3c; --carbs: #a39a88; --fat: #6f6a60; --fibre: #4f6b55; --warn: #8f5f1c; --warn-soft: rgba(143,95,28,.08);
     --danger: #9b2c2c; --success: #2f5d45; --success-soft: rgba(47,93,69,.08); --shoulder: #4a4843; --knee: #8f5512;
     color-scheme: light;
   }
 }
 :root[data-theme='light'] {
-  --bg: #f4f2ed; --bg-2: #ebe8e1; --card: #faf9f6; --card-2: #f0ede7; --line: #dcd8cf; --line-2: #c4bfb3;
-  --text: #0d0d0d; --text-2: #4a4843; --text-3: #8a867d; --accent: #0d0d0d; --accent-ink: #f4f2ed; --accent-soft: rgba(13,13,13,.05);
-  --protein: #0d0d0d; --carbs: #a39a88; --fat: #6f6a60; --fibre: #4f6b55; --warn: #8f5512; --warn-soft: rgba(143,85,18,.08);
+  --bg: #f2eee4; --bg-2: #e8e3d6; --card: #f9f7f1; --card-2: #eeeadf; --line: #dbd5c6; --line-2: #c3bcaa;
+  --text: #121a15; --text-2: #46504a; --text-3: #858a80; --accent: #2e4b3c; --accent-ink: #f2eee4; --accent-soft: rgba(46,75,60,.07);
+  --brand: #2e4b3c; --brand-ink: #f2eee4; --brand-deep: #223a2e; --gum: #b98d4a;
+  --protein: #2e4b3c; --carbs: #a39a88; --fat: #6f6a60; --fibre: #4f6b55; --warn: #8f5f1c; --warn-soft: rgba(143,95,28,.08);
   --danger: #9b2c2c; --success: #2f5d45; --success-soft: rgba(47,93,69,.08); --shoulder: #4a4843; --knee: #8f5512;
   color-scheme: light;
 }
@@ -618,3 +624,89 @@ input:focus, textarea:focus, select:focus { border-color: var(--text); }
 .day-date b { font-size: 19px; }
 .big-num { font-family: var(--font); font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .day-row b em { display: block; font-size: 15px; margin-top: 1px; }
+.table-wrap { overflow-x: auto; }
+.table th { letter-spacing: 0.06em; padding: 10px 8px 6px; white-space: nowrap; }
+.table td { padding: 9px 8px; white-space: nowrap; }
+.table th:first-child, .table td:first-child { padding-left: 14px; }
+.table th:not(:first-child), .table td:not(:first-child) { text-align: right; }
+.table th:last-child, .table td:last-child { padding-right: 14px; }
+.logger-actions { flex-wrap: wrap; }
+.logger-actions .icon-pill { flex: 1; justify-content: center; }
+.logger-actions .btn { flex: 1 1 100%; }
+.quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.quick { padding: 12px 10px; }
+.bars-col { min-width: 0; }
+.bars-col small { overflow: hidden; max-width: 100%; }
+.header-titles h1 { overflow-wrap: normal; hyphens: manual; }
+.glance small, .session-stats small, .finish-stats small, .entry-totals small { text-transform: none; letter-spacing: 0.01em; font-size: 11px; line-height: 1.25; display: block; }
+.session-stats b, .finish-stats b, .glance b { white-space: nowrap; }
+@media (max-width: 380px) {
+  h1 { font-size: 30px; }
+  .table { font-size: 12.5px; }
+  .table th, .table td { padding-left: 5px; padding-right: 5px; }
+  .table th:first-child, .table td:first-child { padding-left: 10px; }
+  .table th:last-child, .table td:last-child { padding-right: 10px; }
+}
+
+/* ======================= Green edition ======================= */
+/* Forest green + cream box logo + gum. Primary actions use --accent (green in light, cream in dark);
+   the Today hero is always the forest-green "garment" with a cream box. */
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.secondary { border-color: var(--accent); color: var(--accent); }
+.chip-btn.on, .segmented button.on, .badge-today { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.check-btn.on, .set-check.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tabbar button.on { color: var(--accent); }
+.tabbar button.on::before { background: var(--accent); }
+.block-num { background: var(--brand); color: var(--brand-ink); }
+.section-head, .block-head { border-bottom-color: var(--accent); }
+.dot.state-done { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.dot.is-today { border-color: var(--accent); color: var(--accent); }
+.day-row.state-today { box-shadow: inset 2px 0 0 var(--accent); }
+.link-btn, .tile-cta { color: var(--accent); }
+
+/* Box-logo wordmark */
+.wordmark { justify-self: center; background: var(--brand); color: var(--brand-ink); font-size: 22px; letter-spacing: 0.2em; padding: 7px 8px 6px 12px; outline: 1px solid var(--brand); outline-offset: 3px; }
+:root:not([data-theme='light']) .wordmark { background: var(--brand-ink); color: var(--brand); outline-color: var(--brand-ink); }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) .wordmark { background: var(--brand); color: var(--brand-ink); outline-color: var(--brand); } }
+:root[data-theme='light'] .wordmark { background: var(--brand); color: var(--brand-ink); outline-color: var(--brand); }
+.signoff { color: var(--text-3); }
+
+/* Hero = green garment */
+.hero { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.hero .eyebrow, .hero .hero-meta, .hero .why, .hero .why .icon, .hero .muted { color: color-mix(in srgb, var(--brand-ink) 72%, var(--brand)); }
+.hero .btn.primary { background: var(--brand-ink); color: var(--brand); }
+.hero .btn.ghost, .hero .btn.secondary { color: var(--brand-ink); border-color: var(--brand-ink); }
+.hero .pill, .hero .chip-btn, .hero .chip { color: var(--brand-ink); border-color: color-mix(in srgb, var(--brand-ink) 40%, var(--brand)); }
+.hero .done-banner { color: var(--brand-ink); }
+.hero .eyebrow { display: inline-block; align-self: flex-start; background: var(--brand-ink); color: var(--brand); padding: 3px 7px 2px; letter-spacing: 0.18em; }
+
+/* Data in brand colours */
+.chart-line { stroke: var(--accent); }
+.chart-dot { fill: var(--accent); }
+.bars-col.on .bars-fill, .week-bar-fill, .pbar-fill.hit { background: var(--accent); }
+.bar-fill { background: var(--accent); }
+.ring-fill { stroke: var(--accent); }
+.fig-weight, .fig-plate { fill: var(--gum); }
+.fig-bar { stroke: var(--gum); }
+.figure .prop-box { fill: var(--line-2); }
+.delta.up { color: var(--fibre); }
+.src-label, .badge-done { color: var(--fibre); border-color: var(--fibre); }
+.msg.user { background: var(--accent); color: var(--accent-ink); }
+.rest-bar { background: var(--brand); color: var(--brand-ink); }
+.rest-bar.over { background: var(--gum); color: #1d1608; }
+.nudge { border-color: var(--accent); }
+.proposal { border-color: var(--accent); }
+.sug-up { border-color: var(--accent) !important; }
+.sug-up b { color: var(--accent); }
+
+/* Live workout bar */
+.live-bar { position: sticky; top: calc(var(--safe-t) + 6px); z-index: 25; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gum); animation: pulse 1.6s infinite; flex: none; }
+.live-time { font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 600; }
+.live-count { flex: 1; font-size: 11px; letter-spacing: var(--track); text-transform: uppercase; opacity: .8; }
+.live-finish { background: var(--brand-ink); color: var(--brand); font-size: 11px; font-weight: 700; letter-spacing: var(--track); text-transform: uppercase; padding: 9px 14px; }
+.rest-bar .pill { padding: 7px 9px; }
+.streak { font-size: 10.5px; font-weight: 700; letter-spacing: var(--track); text-transform: uppercase; color: var(--gum); }
+.bars-col small { font-size: 9.5px; letter-spacing: -0.01em; }
+@media (max-width: 380px) { .bars { gap: 4px; } .bars-col small { font-size: 9px; } .table th { letter-spacing: 0.02em; } .table { font-size: 12px; } }
+@media (max-width: 380px) { .table th:first-child, .table td:first-child { padding-left: 8px; } .table th:last-child, .table td:last-child { padding-right: 8px; } .table th, .table td { padding-left: 4px; padding-right: 4px; } }

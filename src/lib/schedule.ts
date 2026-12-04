@@ -134,3 +134,21 @@ export function weekStrengthCount(data: AppData, anyDate: ISODate = toISODate())
   const done = data.workouts.filter((w) => w.status === 'done' && isStrength(w.sessionId) && w.date >= start && w.date <= end).length;
   return { done, planned: WEEK_PLAN.filter((d) => d.primary === 'strength').length };
 }
+
+/**
+ * Consecutive weeks with every planned strength session done. The current week counts
+ * once it is complete; an unfinished current week doesn't break the streak.
+ */
+export function weekStreak(data: AppData, today: ISODate = toISODate()): number {
+  let week = weekStart(today);
+  let streak = 0;
+  const cur = weekStrengthCount(data, week);
+  if (cur.done >= cur.planned) streak++;
+  for (let i = 0; i < 104; i++) {
+    week = addDays(week, -7);
+    const c = weekStrengthCount(data, week);
+    if (c.done >= c.planned) streak++;
+    else break;
+  }
+  return streak;
+}

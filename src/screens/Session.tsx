@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
-import { itemSeconds, SESSION_MAP } from '../data/programme';
+import { useWakeLock } from '../lib/wakeLock';
+import { itemSeconds, sessionMinutes, SESSION_MAP } from '../data/programme';
 import { Figure } from '../components/Figure';
 import { Bar, fmtClock, fmtMin, Header, Icon, Sheet, toast } from '../components/ui';
 import { update, useData } from '../lib/store';
@@ -53,6 +54,7 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
   const [finishOpen, setFinishOpen] = useState(false);
   const [logCardio, setLogCardio] = useState(false);
   useTick(1000);
+  useWakeLock(!!workout && workout.status !== 'done');
 
   const items = useMemo(() => {
     if (!session) return [];
@@ -81,7 +83,9 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
     return isItemComplete(workout, rx, ex, key, rx.sets);
   });
   const completed = completeFlags.filter(Boolean).length;
-  const remainingSec = items.reduce((t, { rx }, i) => (completeFlags[i] ? t : t + itemSeconds(rx)), 0);
+  const itemsSec = items.reduce((t, { rx }) => t + itemSeconds(rx), 0);
+  const plannedSec = sessionMinutes(session) * 60;
+  const remainingSec = Math.round((items.reduce((t, { rx }, i) => (completeFlags[i] ? t : t + itemSeconds(rx)), 0) * plannedSec) / Math.max(1, itemsSec));
   const elapsed = workout ? Math.round(((workout.finishedAt ? Date.parse(workout.finishedAt) : Date.now()) - Date.parse(workout.startedAt)) / 1000) : 0;
 
   const mutate = (fn: (w: WorkoutLog, d: AppData) => void) =>
@@ -107,6 +111,14 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
   return (
     <div className="screen session">
       <Header title={session.short} subtitle={`${relativeDay(date)} · ${prettyDate(date)}`} left={<BackBtn />} />
+      {started && !done && (
+        <div className="live-bar" role="status">
+          <span className="live-dot" aria-hidden="true" />
+          <b className="live-time">{fmtClock(elapsed)}</b>
+          <span className="live-count">{completed}/{items.length} done</span>
+          <button className="live-finish" onClick={() => setFinishOpen(true)}>Finish</button>
+        </div>
+      )}
 
       <div className="card session-summary">
         <div className="session-meta">
@@ -115,7 +127,7 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
         <p className="muted small">{session.why}</p>
         <div className="session-stats">
           <div>
-            <b>{fmtMin(isCardio ? session.minutes * 60 : items.reduce((t, i) => t + itemSeconds(i.rx), 0))}</b>
+            <b>{fmtMin(plannedSec)}</b>
             <small>planned</small>
           </div>
           <div>
@@ -177,7 +189,8 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
           <Icon name="clock" size={18} />
           <span className="rest-time">{restLeft > 0 ? fmtClock(restLeft) : 'Go!'}</span>
           <span className="muted small">rest</span>
-          <button className="pill" onClick={() => setRestUntil((r) => (r ?? Date.now()) + 30000)}>+30s</button>
+          <button className="pill" onClick={() => setRestUntil((r) => Math.max(Date.now() + 1000, (r ?? Date.now()) - 15000))} aria-label="15 seconds less">−15</button>
+          <button className="pill" onClick={() => setRestUntil((r) => (r ?? Date.now()) + 15000)} aria-label="15 seconds more">+15</button>
           <button className="pill" onClick={() => setRestUntil(null)}>Skip</button>
         </div>
       )}
@@ -194,7 +207,7 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
           }
         });
         setFinishOpen(false);
-        toast('Workout saved 💪');
+        toast('Workout saved');
         navigate('today');
       }} />
 
@@ -226,7 +239,7 @@ function BlockView({ index, block, data, workout, mutate, startRest, sessionType
     <section className={`block block-${block.kind}`}>
       <div className="block-head">
         <span className="block-num">{index + 1}</span>
-        <Icon name={BLOCK_ICON[block.kind] ?? 'train'} size={18} />
+        <Icon name={sessionType === 'walk' ? 'walk' : BLOCK_ICON[block.kind] ?? 'train'} size={18} />
         <h2>{block.title}</h2>
         <span className="muted small">{block.minutes} min</span>
       </div>
@@ -631,7 +644,7 @@ function FinishSheet({ open, onClose, data, workout, completed, total, onFinish 
         {completed < total && <p className="callout small">{total - completed} item{total - completed === 1 ? '' : 's'} not ticked off — that's fine, whatever you logged is saved.</p>}
         {prs.length > 0 && (
           <div className="callout success">
-            <b>New personal best{prs.length > 1 ? 's' : ''} 🎉</b>
+            <b>New personal best{prs.length > 1 ? 's' : ''}</b>
             {prs.map((p) => (
               <div key={p.exerciseId}>{EXERCISE_MAP[p.exerciseId]?.name}: {p.kg} kg × {p.reps}</div>
             ))}

@@ -26,8 +26,9 @@ Safari, **Add to Home Screen**, then **Settings → Restore from backup**.
 
 ## Brand
 
-Monochrome and editorial: ink and paper (dark mode is the same idea at night), a Bodoni serif for the FORM wordmark
-and titles, uppercase spaced-out labels, hairline rules and square edges. The wordmark and icon are original to FORM.
+Green edition: forest green, cream and a gum-sole tan, inspired by heritage streetwear. A Bodoni serif box-logo
+wordmark (cream box on green), editorial serif titles, uppercase spaced-out labels, hairline rules and square edges.
+Light mode is bone-white with green actions; dark mode is a deep green-black. The wordmark and icon are original to FORM.
 
 ## What's in it
 
