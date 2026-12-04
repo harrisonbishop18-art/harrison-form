@@ -1,3 +1,4 @@
+import { CloudBackup } from '../components/CloudBackup';
 import { HealthSetup } from '../components/HealthImport';
 import { KNEE_GATES } from '../lib/knee';
 import { useEffect, useRef, useState } from 'react';
@@ -255,6 +256,10 @@ export function SettingsScreen({ focus }: { focus?: string }) {
           <label className="numfield"><span>AI passcode</span><input type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} placeholder="The FORM_ACCESS_CODE you set in Vercel" /></label>
           <button className="btn secondary" onClick={testAi} disabled={testing}>{testing ? 'Testing…' : 'Save & test connection'}</button>
         </div>
+      </Section>
+
+      <Section title="Cloud backup">
+        <CloudBackup />
       </Section>
 
       <Section title="Backup & data">

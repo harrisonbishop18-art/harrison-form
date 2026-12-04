@@ -724,9 +724,9 @@ button { touch-action: manipulation; }
 .muscle-sets { display: flex; flex-direction: column; gap: 9px; }
 .ms-row { display: grid; grid-template-columns: 86px 1fr 32px; align-items: center; gap: 10px; font-size: 13px; }
 .ms-name { color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; font-weight: 600; }
-.ms-track { position: relative; height: 8px; background: var(--card-2); overflow: hidden; }
-.ms-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.ms-fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--text-3); }
+.ms-track { position: relative; height: 10px; background: var(--card-2); }
+.ms-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--text-3); }
+.ms-band { position: absolute; top: -3px; bottom: -3px; z-index: 1; border-left: 1.5px solid var(--text-2); border-right: 1.5px solid var(--text-2); pointer-events: none; }
 .ms-row.in .ms-fill { background: var(--accent); }
 .ms-row.over .ms-fill { background: var(--gum); }
 .ms-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
@@ -746,3 +746,4 @@ button { touch-action: manipulation; }
 .tile .small-num { font-size: clamp(22px, 7.2vw, 30px); letter-spacing: -.02em; }
 .howto { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--text-2); }
 .howto code, .card code { font-size: 12px; background: var(--card-2); padding: 1px 5px; }
+.passphrase { display: block; padding: 12px; font-size: 15px; text-align: center; letter-spacing: .02em; word-break: break-all; user-select: all; -webkit-user-select: all; }

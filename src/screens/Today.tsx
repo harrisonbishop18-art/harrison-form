@@ -120,7 +120,7 @@ export function TodayScreen() {
       {kneeFlag && (
         <div className="callout knee">
           <Icon name="knee" size={16} />
-          <p>Knee flagged {daysBetween(kneeFlag.date, today) === 0 ? 'today' : `${daysBetween(kneeFlag.date, today)} days ago`} ({kneeFlag.what}). Leg weights stay where they are until it settles. If it persists or worsens, speak to your physio.</p>
+          <p>Knee flagged {daysBetween(kneeFlag.date, today) === 0 ? 'today' : daysBetween(kneeFlag.date, today) === 1 ? 'yesterday' : `${daysBetween(kneeFlag.date, today)} days ago`} ({kneeFlag.what}). Leg weights stay where they are until it settles. If it persists or worsens, speak to your physio.</p>
         </div>
       )}
 

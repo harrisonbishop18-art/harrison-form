@@ -42,7 +42,38 @@ Light mode is bone-white with green actions; dark mode is a deep green-black. Th
 
 **Progressive overload:** weights only go up when you hit the top of the rep range on every set without discomfort. If
 you flag discomfort the weight is held, two sessions under the range reduce it, and a stall over several sessions
-suggests a lighter week.
+suggests a reset.
+
+**Lighter weeks:** after ~6 straight training weeks (sooner if several lifts stall or most sets are all-out) FORM suggests
+a lighter week: same sessions and weights, ~40% fewer sets. Accepting it keeps your streak.
+
+**Knee safety:** knee-demanding movements are grouped (loaded knee bending, single-leg loading, deep bending/kneeling) and
+each stays locked until you tick that physio clearance in Settings; you can also note your physio's limits. FORM never
+writes or progresses rehab. A knee flag (moderate discomfort on any lift, or rehab marked painful) pauses weight
+increases on leg lifts for 10 days.
+
+**Calories that learn:** after 2–4 weeks of logging food and weighing in, FORM works out your real maintenance from your
+intake and weight trend (MacroFactor-style) and offers to update your target. Lean-gain band: +0.1–0.2 kg a week.
+
+**Faster logging:** scan a barcode (photo of the pack → Open Food Facts; only the barcode number is sent), favourite
+meals (★ chips), copy a meal or a whole day, and AI estimates that weigh each part in grams, add the cooking oil you'd
+forget, and ask one question when it matters.
+
+## Apple Health (weight + Apple Watch workouts)
+
+Web apps can't read Apple Health directly, so a Shortcut does it: Settings → **Apple Health** shows the 3-minute setup.
+Run the shortcut (or automate it each morning), then tap **Import from Health** in FORM. Data goes from Health to the
+clipboard to FORM — no server. Re-importing never duplicates.
+
+## Cloud backup (optional, encrypted)
+
+1. Vercel → project **harrison-form** → **Storage** → Create → **Blob** (private) → connect it to the project. This adds
+   `BLOB_READ_WRITE_TOKEN` automatically. Redeploy.
+2. FORM → Settings → **Cloud backup** → Turn on. Save the passphrase it shows in the iPhone Passwords app.
+
+FORM then saves one encrypted copy a day when you open it (30 days kept). Encryption happens on the phone (AES-256),
+so the server only stores scrambled data. To restore on a new phone: add the AI passcode, then **Restore from cloud
+backup** with your passphrase. Meal photos aren't included — use **Export backup** for those.
 
 ## AI coach (optional)
 

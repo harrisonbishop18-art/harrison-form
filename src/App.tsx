@@ -12,6 +12,7 @@ import { ProgressScreen, ExerciseDetail } from './screens/Progress';
 import { CoachScreen } from './screens/Coach';
 import { CheckInScreen } from './screens/CheckIn';
 import { SettingsScreen } from './screens/Settings';
+import { maybeAutoBackup } from './lib/cloud';
 
 const TABS = [
   { id: 'today', label: 'Today', icon: 'today' },
@@ -33,6 +34,12 @@ export function App() {
   useEffect(() => {
     if (err) toast(err);
   }, [err, data]);
+  useEffect(() => {
+    maybeAutoBackup();
+    const onVis = () => { if (document.visibilityState === 'visible') maybeAutoBackup(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   let screen;
   switch (route) {

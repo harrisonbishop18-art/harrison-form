@@ -301,6 +301,9 @@ export interface Proposal {
 export interface Settings {
   aiCode?: string; // passcode for the AI endpoint (see api/ai.ts)
   lastBackupAt?: ISOTime;
+  /** Encrypted cloud backup passphrase (kept on this phone so daily backups run automatically). */
+  cloudKey?: string;
+  cloudBackupAt?: ISOTime;
   restTimer: boolean;
   theme: 'system' | 'dark' | 'light';
   pilatesEvery: 1 | 2;
