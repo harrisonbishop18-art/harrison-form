@@ -33,6 +33,7 @@ export function parseDate(s: string): { date: ISODate; rest: string } | null {
 
 function activityType(label: string): ActivityType {
   const l = label.toLowerCase();
+  if (/run|jog/.test(l)) return 'run';
   if (/walk|hik/.test(l)) return 'walk';
   if (/cycl|bike|spin/.test(l)) return 'bike';
   if (/ellip|cross/.test(l)) return 'cross_trainer';

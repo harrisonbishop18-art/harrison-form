@@ -747,3 +747,4 @@ button { touch-action: manipulation; }
 .howto { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--text-2); }
 .howto code, .card code { font-size: 12px; background: var(--card-2); padding: 1px 5px; }
 .passphrase { display: block; padding: 12px; font-size: 15px; text-align: center; letter-spacing: .02em; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.quick-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }

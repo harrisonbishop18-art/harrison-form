@@ -165,6 +165,19 @@ try {
     assert.ok(d.activities.some((a) => a.minutes === 42 && a.distanceKm === 3.5));
   });
 
+  await step('Activity: log a run with distance and see its pace', async () => {
+    await go('activity');
+    await page.getByRole('button', { name: /Log a run/ }).click();
+    await page.getByLabel('Minutes').fill('25');
+    await page.getByLabel('Distance (km)').fill('5');
+    await page.getByText('Pace 5:00 /km').waitFor();
+    await page.getByRole('button', { name: 'Save activity' }).click();
+    await page.waitForTimeout(200);
+    const d = await data();
+    assert.ok(d.activities.some((a) => a.type === 'run' && a.minutes === 25 && a.distanceKm === 5));
+    await page.getByText(/5:00\/km/).first().waitFor();
+  });
+
   await step('Rehab protocol editor replaces the placeholder', async () => {
     await go('settings/rehab');
     await page.getByRole('button', { name: /Add prescribed exercise/ }).click();

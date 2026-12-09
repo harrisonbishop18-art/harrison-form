@@ -189,13 +189,14 @@ export function migrateV1(storage: Storage, data: AppData): { data: AppData; pho
     for (const a of acts as { type?: string; minutes?: number; when?: string }[]) {
       const when = parseLooseDate(a.when) ?? new Date();
       const isWalk = /walk/i.test(a.type ?? '');
+      const isRun = /run|jog/i.test(a.type ?? '');
       const log: ActivityLog = {
         id: uid('a'),
         date: toISODate(when),
         at: when.toISOString(),
-        type: isWalk ? 'walk' : 'other',
+        type: isWalk ? 'walk' : isRun ? 'run' : 'other',
         minutes: Number(a.minutes) || 0,
-        note: isWalk ? undefined : a.type,
+        note: isWalk || isRun ? undefined : a.type,
       };
       data.activities.push(log);
     }

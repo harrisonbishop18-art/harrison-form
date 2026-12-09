@@ -14,7 +14,7 @@ import { exerciseHistory, isStalled, topKg, doneSets, roundTo } from './progress
  reason, and you accept or reject them. AI is only used to *explain* and chat.
 */
 
-const CARDIO_TYPES = new Set(['bike', 'bike_intervals', 'cross_trainer', 'swim']);
+const CARDIO_TYPES = new Set(['run', 'bike', 'bike_intervals', 'cross_trainer', 'swim']);
 
 export function weekStats(data: AppData, anyDate: ISODate = toISODate()): WeekStats {
   const start = weekStart(anyDate);

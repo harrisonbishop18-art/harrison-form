@@ -8,6 +8,7 @@ import { SESSION_MAP } from '../data/programme';
 
 export const ACTIVITY_TYPES: { v: ActivityType; l: string; icon: string; distance?: boolean }[] = [
   { v: 'walk', l: 'Walk', icon: 'walk', distance: true },
+  { v: 'run', l: 'Run', icon: 'run', distance: true },
   { v: 'bike', l: 'Bike', icon: 'bike', distance: true },
   { v: 'bike_intervals', l: 'Bike intervals', icon: 'bike', distance: true },
   { v: 'cross_trainer', l: 'Cross-trainer', icon: 'activity' },
@@ -16,6 +17,11 @@ export const ACTIVITY_TYPES: { v: ActivityType; l: string; icon: string; distanc
   { v: 'pilates', l: 'Pilates', icon: 'stretch' },
   { v: 'other', l: 'Other', icon: 'activity' },
 ];
+export function pace(minutes: number, km?: number): string | null {
+  if (!km || !minutes || km <= 0) return null;
+  const secs = Math.round((minutes * 60) / km);
+  return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+}
 export const activityLabel = (t: ActivityType) => ACTIVITY_TYPES.find((x) => x.v === t)?.l ?? t;
 
 const RPE_WORDS = ['', 'Very easy', 'Easy', 'Easy', 'Moderate', 'Moderate', 'Somewhat hard', 'Hard', 'Hard', 'Very hard', 'Max'];
@@ -25,7 +31,7 @@ export function ActivityForm({ defaults, existing, onDone }: { defaults?: Partia
   const [type, setType] = useState<ActivityType>(init.type ?? 'walk');
   const [minutes, setMinutes] = useState<string>(String(init.minutes ?? 30));
   const [distance, setDistance] = useState<string>(init.distanceKm ? String(init.distanceKm) : '');
-  const [rpe, setRpe] = useState<number>(init.rpe ?? (type === 'bike_intervals' ? 7 : 4));
+  const [rpe, setRpe] = useState<number>(init.rpe ?? (type === 'bike_intervals' ? 7 : type === 'run' ? 6 : 4));
   const [note, setNote] = useState(init.note ?? '');
   const [date, setDate] = useState(init.date ?? toISODate());
   const showDistance = ACTIVITY_TYPES.find((t) => t.v === type)?.distance;
@@ -86,6 +92,8 @@ export function ActivityForm({ defaults, existing, onDone }: { defaults?: Partia
           <input type="date" value={date} max={toISODate()} onChange={(e) => setDate(e.target.value)} />
         </label>
       )}
+      {type === 'run' && pace(Number(minutes), Number(distance)) && <p className="tiny muted">Pace {pace(Number(minutes), Number(distance))} /km</p>}
+      {type === 'run' && <p className="callout knee small"><Icon name="knee" size={16} /><span>Running is high-impact on the repaired tendon. Only run if your physio has cleared it, and log how the knee felt in the notes.</span></p>}
       <label className="numfield">
         <span>Effort: {rpe}/10 — {RPE_WORDS[rpe]}</span>
         <input type="range" min={1} max={10} value={rpe} onChange={(e) => setRpe(Number(e.target.value))} />
@@ -114,6 +122,7 @@ export function ActivityScreen() {
   const data = useData();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ActivityLog | null>(null);
+  const [newType, setNewType] = useState<ActivityType>('walk');
   const today = toISODate();
   const sorted = [...data.activities].sort((a, b) => (a.date === b.date ? (a.at < b.at ? 1 : -1) : a.date < b.date ? 1 : -1));
   const thisWeek = weekStart(today);
@@ -127,12 +136,16 @@ export function ActivityScreen() {
 
   return (
     <div className="screen">
-      <Header title="Activity" subtitle="Walks & cardio" right={<button className="icon-btn accent" onClick={() => setOpen(true)} aria-label="Log activity"><Icon name="plus" /></button>} />
+      <Header title="Activity" subtitle="Walks, runs & cardio" right={<button className="icon-btn accent" onClick={() => { setEditing(null); setNewType('walk'); setOpen(true); }} aria-label="Log activity"><Icon name="plus" /></button>} />
 
-      <div className="quick-grid">
-        <button className="quick" onClick={() => { setEditing(null); setOpen(true); }}>
+      <div className="quick-grid four">
+        <button className="quick" onClick={() => { setEditing(null); setNewType('walk'); setOpen(true); }}>
           <Icon name="walk" />
           <span>Log a walk</span>
+        </button>
+        <button className="quick" onClick={() => { setEditing(null); setNewType('run'); setOpen(true); }}>
+          <Icon name="run" />
+          <span>Log a run</span>
         </button>
         <button className="quick" onClick={() => navigate(`session/bike_intervals/${today}`)}>
           <Icon name="bike" />
@@ -165,7 +178,7 @@ export function ActivityScreen() {
 
       <Section title="History">
         {sorted.length === 0 ? (
-          <Empty icon="walk" title="No activities yet">Log a walk or ride and it'll show up here.</Empty>
+          <Empty icon="walk" title="No activities yet">Log a walk, run or ride and it'll show up here.</Empty>
         ) : (
           <div className="list card flush">
             {sorted.slice(0, 60).map((a) => (
@@ -174,7 +187,7 @@ export function ActivityScreen() {
                 <div className="grow">
                   <b>{activityLabel(a.type)}</b>
                   <div className="tiny muted">
-                    {relativeDay(a.date, today)} · {a.minutes} min{a.distanceKm ? ` · ${a.distanceKm} km` : ''}{a.rpe ? ` · effort ${a.rpe}/10` : ''}
+                    {relativeDay(a.date, today)} · {a.minutes} min{a.distanceKm ? ` · ${a.distanceKm} km` : ''}{a.type === 'run' && pace(a.minutes, a.distanceKm) ? ` · ${pace(a.minutes, a.distanceKm)}/km` : ''}{a.rpe ? ` · effort ${a.rpe}/10` : ''}
                   </div>
                   {a.note && <div className="tiny muted ellipsis">{a.note}</div>}
                 </div>
@@ -186,7 +199,7 @@ export function ActivityScreen() {
       </Section>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={editing ? 'Edit activity' : 'Log activity'}>
-        <ActivityForm key={editing?.id ?? 'new'} existing={editing ?? undefined} onDone={() => { setOpen(false); setEditing(null); }} />
+        <ActivityForm key={editing?.id ?? `new-${newType}`} existing={editing ?? undefined} defaults={editing ? undefined : { type: newType }} onDone={() => { setOpen(false); setEditing(null); }} />
       </Sheet>
     </div>
   );

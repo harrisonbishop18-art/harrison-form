@@ -45,3 +45,9 @@ describe('Apple Health durations', () => {
     expect(r.activities[0].distanceKm).toBe(3.1);
   });
 });
+
+describe('runs', () => {
+  it('imports Apple Watch runs as runs', () => {
+    expect(parseHealthText('A 2026-12-05 Running 28 5.0').activities[0]).toMatchObject({ type: 'run', minutes: 28, distanceKm: 5 });
+  });
+});
