@@ -350,4 +350,38 @@ describe('knee rehab every second day, abs between', () => {
     d.settings.rehabPattern = 'daily';
     expect(isRehabDay(d, '2026-12-15')).toBe(true);
   });
+
+  it('starts lighter after weeks off a lift', async () => {
+    const { suggestionFor } = await import('../src/lib/session');
+    const today = toISODate();
+    const d = defaultData();
+    d.workouts.push(wk(addDays(today, -30), 'strength_a', [{ exerciseId: bench.id, sets: sets(20, [10, 10, 10]) }]));
+    const s = suggestionFor(d, bench, rx);
+    expect(s.kind).toBe('reduce');
+    expect(s.kg).toBeLessThan(20);
+    expect(s.kg).toBeGreaterThanOrEqual(17);
+    expect(s.headline).toMatch(/Back after a break/);
+    d.workouts[0].date = addDays(today, -60);
+    expect(suggestionFor(d, bench, rx).kg).toBeLessThanOrEqual(16);
+    d.workouts[0].date = addDays(today, -10);
+    expect(suggestionFor(d, bench, rx).kind).not.toBe('reduce');
+  });
+
+  it('estimates a starting weight for a swapped lift from a related one', async () => {
+    const { suggestionFor } = await import('../src/lib/session');
+    const d = defaultData();
+    d.workouts.push(wk(addDays(toISODate(), -3), 'strength_a', [{ exerciseId: 'low_incline_db_press', sets: sets(24, [10, 10, 10]) }]));
+    const floor = getExercise('db_floor_press');
+    const slot: Prescription = { exerciseId: 'low_incline_db_press', sets: 3, repMin: 8, repMax: 12, restSec: 90 };
+    const s = suggestionFor(d, floor, slot);
+    expect(s.kind).toBe('start');
+    expect(s.kg).toBeGreaterThan(14);
+    expect(s.kg).toBeLessThan(24);
+    expect(s.reason).toMatch(/Low-incline/i);
+    // Different equipment: no number guessed, just a reference.
+    const machine = getExercise('machine_chest_press');
+    const m = suggestionFor(d, machine, slot);
+    expect(m.reason).toMatch(/feeler/);
+  });
 });
+

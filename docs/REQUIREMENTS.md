@@ -7,7 +7,7 @@ Check these after every change. **A** = covered by automated test (`npm test` / 
 - [A] Strength sessions ≈ 45 min, blocks in this order: Warm-up → Shoulder prep → Main → Accessories → Knee rehab (10 min) → Core → Cooldown. Knee rehab every second day (user choice, Dec 2026); a 10-min abs block replaces it (and the core block) on the other days.
 - [M] Each exercise shows name, sets, reps/duration, rest, suggested start weight, instructions, animated demo, and logging (weight, reps, sets, notes) directly underneath.
 - [A] Logged sets are saved and survive reload; previous session is shown next time.
-- [A] Progressive overload: gradual (double progression), not every session; discomfort holds progression; reduce after repeated misses.
+- [A] Progressive overload: gradual (double progression), not every session; discomfort holds progression; reduce after repeated misses; start ~10% lighter after 3+ weeks off a lift (~20% after 6+); a swapped-in lift with no history gets a conservative estimate from a related lift with the same equipment type (otherwise a reference only).
 - [M] Swap an exercise (today only or permanently); record discomfort with area and level.
 - [A] A missed session stays due; catch-up suggested without stacking strength days. Days before first use are not "missed".
 - [A] Knee-dominant loaded exercises are not in the programme; offered only after "cleared by physio".
