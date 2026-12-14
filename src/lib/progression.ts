@@ -1,3 +1,4 @@
+import { fmtStep, fmtW, snapKg } from './units';
 import type { Exercise, ExerciseLog, Prescription, SetLog, WorkoutLog, ISODate } from './types';
 
 /*
@@ -72,7 +73,7 @@ export function describeSets(log: ExerciseLog, tracking: Exercise['tracking']): 
     if (g && g.kg === s.kg) g.reps.push(s.reps ?? 0);
     else groups.push({ kg: s.kg, reps: [s.reps ?? 0] });
   }
-  return groups.map((g) => `${g.kg ?? 0} kg × ${g.reps.join(', ')}`).join(' · ');
+  return groups.map((g) => `${fmtW(g.kg)} × ${g.reps.join(', ')}`).join(' · ');
 }
 
 export function suggest(ex: Exercise, rx: Prescription, history: HistoryEntry[]): Suggestion {
@@ -103,15 +104,15 @@ export function suggest(ex: Exercise, rx: Prescription, history: HistoryEntry[])
     if (ex.tracking === 'reps') {
       return { kind: 'start', targets: Array(sets).fill(repMax), headline: `${sets} × ${repMax}`, reason: 'Controlled reps with good form.' };
     }
-    const kg = rx.startKg;
+    const kg = rx.startKg ? snapKg(rx.startKg, step) : undefined;
     const aim = Math.max(repMin, repMax - 2);
     return {
       kind: 'start',
       kg,
       targets: Array(sets).fill(aim),
-      headline: kg ? `Start ~${kg} kg × ${aim}` : `Find a weight for ${aim} reps`,
+      headline: kg ? `Start ~${fmtW(kg)} × ${aim}` : `Find a weight for ${aim} reps`,
       reason: kg
-        ? `First time: start around ${kg} kg${ex.loadNote ? ` (${ex.loadNote})` : ''}. Adjust so you finish each set with about 2 good reps left.`
+        ? `First time: start around ${fmtW(kg)}${ex.loadNote ? ` (${ex.loadNote})` : ''}. Adjust so you finish each set with about 2 good reps left.`
         : 'First time: pick a weight you could lift for 2 more reps than the target.',
     };
   }
@@ -138,12 +139,12 @@ export function suggest(ex: Exercise, rx: Prescription, history: HistoryEntry[])
   // Discomfort overrides progression.
   if (discomfort) {
     const reduce = discomfort.level >= 2;
-    const kg = reduce ? Math.max(0, roundTo(lastKg * 0.85, step)) : lastKg;
+    const kg = reduce ? Math.max(0, snapKg(lastKg * 0.85, step)) : lastKg;
     return {
       kind: 'caution',
       kg,
       targets: Array(sets).fill(repMin),
-      headline: reduce ? `Reduce to ${kg} kg` : `Stay at ${kg} kg`,
+      headline: reduce ? `Reduce to ${fmtW(kg)}` : `Stay at ${fmtW(kg)}`,
       reason: reduce
         ? `You reported ${discomfort.area} discomfort last time. Go lighter, shorten the range, or use the swap button for an alternative. Stop if it hurts.`
         : `You noted mild ${discomfort.area} discomfort last time — no weight increase. Only progress if it stays comfortable.`,
@@ -163,18 +164,18 @@ export function suggest(ex: Exercise, rx: Prescription, history: HistoryEntry[])
           kind: 'repeat',
           kg: lastKg,
           targets: Array(sets).fill(repMax),
-          headline: `Repeat ${lastKg} kg × ${repMax}`,
+          headline: `Repeat ${fmtW(lastKg)} × ${repMax}`,
           reason: `You hit ${repMax} on every set but rated it all-out. Repeat it once with a rep or two in reserve, then increase.`,
         };
       }
     }
-    const kg = roundTo(lastKg + step, step === 1.25 ? 1.25 : step);
+    const kg = snapKg(lastKg + step, step);
     return {
       kind: 'increase',
       kg,
       targets: Array(sets).fill(repMin),
-      headline: `Increase to ${kg} kg`,
-      reason: `You hit ${repMax} reps on every set at ${lastKg} kg. Move up ${step} kg and aim for ${repMin}–${repMax} reps.`,
+      headline: `Increase to ${fmtW(kg)}`,
+      reason: `You hit ${repMax} reps on every set at ${fmtW(lastKg)}. Move up ${fmtStep(step)} and aim for ${repMin}–${repMax} reps.`,
     };
   }
 
@@ -183,20 +184,20 @@ export function suggest(ex: Exercise, rx: Prescription, history: HistoryEntry[])
     const prevAlsoBelow =
       prev && topKg(prev.log) === lastKg && (setsAt(prev.log, lastKg).length < sets || setsAt(prev.log, lastKg).some((s) => (s.reps ?? 0) < repMin));
     if (prevAlsoBelow) {
-      const kg = Math.max(step, roundTo(lastKg - step, step));
+      const kg = Math.max(step, snapKg(lastKg - step, step));
       return {
         kind: 'reduce',
         kg,
         targets: Array(sets).fill(repMin + 1),
-        headline: `Drop to ${kg} kg`,
-        reason: `Two sessions below ${repMin} reps at ${lastKg} kg. A small step down lets you build back up with good form.`,
+        headline: `Drop to ${fmtW(kg)}`,
+        reason: `Two sessions below ${repMin} reps at ${fmtW(lastKg)}. A small step down lets you build back up with good form.`,
       };
     }
     return {
       kind: 'repeat',
       kg: lastKg,
       targets: Array(sets).fill(repMin),
-      headline: `Stay at ${lastKg} kg`,
+      headline: `Stay at ${fmtW(lastKg)}`,
       reason: `Aim for at least ${repMin} reps on every set before progressing.`,
     };
   }
@@ -207,7 +208,7 @@ export function suggest(ex: Exercise, rx: Prescription, history: HistoryEntry[])
     kind: 'build',
     kg: lastKg,
     targets,
-    headline: `${lastKg} kg × ${targets.join(', ')}`,
+    headline: `${fmtW(lastKg)} × ${targets.join(', ')}`,
     reason: `Same weight, beat last time by a rep where you can. When every set reaches ${repMax}, the weight goes up.`,
   };
 }

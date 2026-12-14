@@ -1,3 +1,4 @@
+import { fmtDelta, fromUnit, toUnit, unit } from '../lib/units';
 import { HealthImportButton } from '../components/HealthImport';
 import { MUSCLE_ORDER, SET_BAND, weeklySets } from '../lib/volume';
 import { useEffect, useState } from 'react';
@@ -100,7 +101,7 @@ export function ProgressScreen() {
                     <b>{EXERCISE_MAP[id].name}</b>
                     <div className="tiny muted">{describeSets(last.log, 'weight_reps')} · {relativeDay(last.date)}</div>
                   </div>
-                  {h.length > 1 && <span className={`delta ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`}>{diff > 0 ? '+' : ''}{diff} kg</span>}
+                  {h.length > 1 && <span className={`delta ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}`}>{fmtDelta(diff)}</span>}
                   <Icon name="chevron" size={16} />
                 </button>
               );
@@ -112,11 +113,11 @@ export function ProgressScreen() {
       <Section title="Body weight" action={<div className="row" style={{ gap: 6 }}><HealthImportButton className="pill" label="Health" /><button className="pill" onClick={() => setWeighOpen(true)}><Icon name="plus" size={14} /> Weigh-in</button></div>}>
         <div className="card">
           {weighIns.length >= 2 ? (
-            <LineChart points={weighIns.map((w) => ({ x: prettyDate(w.date, { day: 'numeric', month: 'short' }), y: w.kg }))} unit=" kg" ariaLabel="Body weight trend" />
+            <LineChart points={weighIns.map((w) => ({ x: prettyDate(w.date, { day: 'numeric', month: 'short' }), y: toUnit(w.kg) }))} unit={` ${unit()}`} ariaLabel="Body weight trend" />
           ) : (
             <p className="small muted">Optional. Weighing in a few times a week (same time, e.g. morning) lets FORM check whether your calories suit lean muscle gain. Single weigh-ins never change your targets.</p>
           )}
-          {trend && <p className="tiny muted">Trend: {trend.slopePerWeek >= 0 ? '+' : ''}{trend.slopePerWeek} kg/week over 4 weeks.</p>}
+          {trend && <p className="tiny muted">Trend: {fmtDelta(trend.slopePerWeek, unit(), 2)}/week over 4 weeks.</p>}
         </div>
       </Section>
 
@@ -179,12 +180,12 @@ function WeighInSheet({ open, onClose }: { open: boolean; onClose: () => void })
     <Sheet open={open} onClose={onClose} title="Log weigh-in">
       <div className="stack">
         <div className="grid2">
-          <label className="numfield"><span>Weight (kg)</span><input type="number" inputMode="decimal" step="0.1" placeholder={String(data.profile.weightKg)} value={kg} onChange={(e) => setKg(e.target.value)} /></label>
+          <label className="numfield"><span>Weight ({unit()})</span><input type="number" inputMode="decimal" step="0.1" placeholder={String(toUnit(data.profile.weightKg))} value={kg} onChange={(e) => setKg(e.target.value)} /></label>
           <label className="numfield"><span>Date</span><input type="date" value={date} max={toISODate()} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
         <button className="btn primary" onClick={() => {
-          const v = Number(kg);
-          if (!v || v < 30 || v > 250) return toast('Enter a weight in kg');
+          const v = fromUnit(Number(kg));
+          if (!v || v < 30 || v > 250) return toast(`Enter a weight in ${unit()}`);
           update((d) => {
             d.weighIns = d.weighIns.filter((w) => w.date !== date);
             d.weighIns.push({ date, kg: v });
@@ -239,14 +240,14 @@ export function ExerciseDetail({ id }: { id: string }) {
       {chron.length >= 2 && (
         <Section title="Top set weight">
           <div className="card">
-            <LineChart points={chron.map((h) => ({ x: prettyDate(h.date, { day: 'numeric', month: 'short' }), y: topKg(h.log) ?? 0, note: describeSets(h.log, ex.tracking) }))} unit=" kg" ariaLabel={`${ex.name} top set weight over time`} />
+            <LineChart points={chron.map((h) => ({ x: prettyDate(h.date, { day: 'numeric', month: 'short' }), y: toUnit(topKg(h.log) ?? 0), note: describeSets(h.log, ex.tracking) }))} unit={` ${unit()}`} ariaLabel={`${ex.name} top set weight over time`} />
           </div>
         </Section>
       )}
       {chron.length >= 2 && (
         <Section title="Estimated 1-rep max">
           <div className="card">
-            <LineChart points={chron.map((h) => ({ x: prettyDate(h.date, { day: 'numeric', month: 'short' }), y: bestE1rm(h.log) }))} unit=" kg" ariaLabel={`${ex.name} estimated one-rep max over time`} />
+            <LineChart points={chron.map((h) => ({ x: prettyDate(h.date, { day: 'numeric', month: 'short' }), y: toUnit(bestE1rm(h.log)) }))} unit={` ${unit()}`} ariaLabel={`${ex.name} estimated one-rep max over time`} />
             <p className="tiny muted">Calculated from your best set (Epley formula) — a way to compare sets with different reps. Not a target to test.</p>
           </div>
         </Section>

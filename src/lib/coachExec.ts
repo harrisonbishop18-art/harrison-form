@@ -18,6 +18,7 @@ export function runCoachTool(data: AppData, name: string, input: Record<string, 
       return {
         today,
         profile: data.profile,
+        note: `All weights in this data are kg. The user prefers ${data.settings.weightUnit === 'lb' ? 'pounds (lb) — convert when you reply (1 kg = 2.2046 lb)' : 'kg'}.`,
         targets: resolveTargets(data.profile, data.targets),
         kneeRehabProgramme: data.rehabProgramme.length ? data.rehabProgramme : 'Not entered yet — placeholder shown in sessions.',
         exerciseSwaps: Object.entries(data.swaps).map(([from, to]) => `${EXERCISE_MAP[from]?.name} → ${EXERCISE_MAP[to]?.name}`),

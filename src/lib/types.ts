@@ -306,6 +306,8 @@ export interface Settings {
   cloudBackupAt?: ISOTime;
   /** 'alternate': knee rehab every second day, abs on the others (default). 'daily': rehab every day. */
   rehabPattern?: 'alternate' | 'daily';
+  /** Display/input unit for all weights. Data is always stored in kg. */
+  weightUnit?: 'kg' | 'lb';
   /** A rehab day; days alternate from here. */
   rehabAnchor?: ISODate;
   restTimer: boolean;

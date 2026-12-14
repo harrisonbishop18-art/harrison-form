@@ -22,7 +22,7 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function parseDate(s: string): { date: ISODate; rest: string } | null {
-  let m = s.match(/(\d{4})-(\d{2})-(\d{2})(?:[T ][\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?/);
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?/);
   if (m) return { date: `${m[1]}-${m[2]}-${m[3]}`, rest: s.replace(m[0], ' ') };
   m = s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b(?:,?\s*(?:at\s*)?\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?/i);
   if (m) return { date: `${m[3]}-${pad(+m[2])}-${pad(+m[1])}`, rest: s.replace(m[0], ' ') };
@@ -43,7 +43,8 @@ function activityType(label: string): ActivityType {
   return 'other';
 }
 
-export function parseHealthText(text: string): HealthImport {
+/** Weights without a unit are read in `defaultUnit` (your setting), since Shortcuts often outputs the bare number. */
+export function parseHealthText(text: string, defaultUnit: 'kg' | 'lb' = 'kg'): HealthImport {
   const out: HealthImport = { weighIns: [], activities: [], ignored: 0 };
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -56,7 +57,7 @@ export function parseHealthText(text: string): HealthImport {
       const m = rest.match(/(\d+(?:\.\d+)?)\s*(kg|lb|lbs|st)?/i);
       if (!m) { out.ignored++; continue; }
       let kg = parseFloat(m[1]);
-      const unit = (m[2] ?? 'kg').toLowerCase();
+      const unit = (m[2] ?? defaultUnit).toLowerCase();
       if (unit.startsWith('lb')) kg *= 0.453592;
       else if (unit === 'st') kg *= 6.35029;
       if (kg < 30 || kg > 250) { out.ignored++; continue; }

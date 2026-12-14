@@ -51,3 +51,10 @@ describe('runs', () => {
     expect(parseHealthText('A 2026-12-05 Running 28 5.0').activities[0]).toMatchObject({ type: 'run', minutes: 28, distanceKm: 5 });
   });
 });
+
+describe('plain ISO dates', () => {
+  it('reads a weight that follows a date with no time', () => {
+    expect(parseHealthText('W 2026-12-01 80.4\nA 2026-12-01 Walking 42 3.1').weighIns).toEqual([{ date: '2026-12-01', kg: 80.4 }]);
+    expect(parseHealthText('A 2026-12-01 Walking 42 3.1').activities[0]).toMatchObject({ minutes: 42, distanceKm: 3.1 });
+  });
+});

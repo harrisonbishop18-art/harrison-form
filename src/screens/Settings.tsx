@@ -1,3 +1,4 @@
+import { fromUnit, toUnit, unit } from '../lib/units';
 import { isRehabDay } from '../lib/rehabDays';
 import { CloudBackup } from '../components/CloudBackup';
 import { HealthSetup } from '../components/HealthImport';
@@ -177,8 +178,13 @@ export function SettingsScreen({ focus }: { focus?: string }) {
       <Section title="Profile">
         <div className="card stack">
           <TextRow label="Name" value={p.name} onChange={(v) => setP('name', v.trim() || 'Harrison')} />
+          <div className="stack">
+            <div className="eyebrow">Weight units</div>
+            <Segmented value={data.settings.weightUnit ?? 'kg'} onChange={(v) => { update((d) => { d.settings.weightUnit = v; }); toast(v === 'lb' ? 'Showing weights in pounds' : 'Showing weights in kilograms'); }} options={[{ value: 'kg', label: 'Kilograms (kg)' }, { value: 'lb', label: 'Pounds (lb)' }]} />
+            <p className="tiny muted">Used for lifts, body weight and charts. Your history is kept exactly — switching only changes how it's shown.</p>
+          </div>
           <div className="grid2">
-            <NumRow label="Weight" value={p.weightKg} suffix="kg" step={0.1} onChange={(v) => v && setP('weightKg', v)} />
+            <NumRow key={`w-${unit()}`} label="Weight" value={toUnit(p.weightKg)} suffix={unit()} step={0.1} onChange={(v) => v && setP('weightKg', fromUnit(v))} />
             <NumRow label="Height" value={p.heightCm} suffix="cm" onChange={(v) => setP('heightCm', v)} placeholder="e.g. 180" />
             <NumRow label="Age" value={p.age} onChange={(v) => setP('age', v)} placeholder="e.g. 30" />
             <label className="numfield">

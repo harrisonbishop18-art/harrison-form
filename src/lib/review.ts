@@ -1,3 +1,4 @@
+import { fmtDelta, fmtW, snapKg, unit } from './units';
 import { estimateExpenditure } from './expenditure';
 import { kneeLocked } from './knee';
 import { DELOAD_AFTER_WEEKS, DELOAD_EARLY_WEEKS, deloadTargetWeek, isDeloadWeek, weeksSinceDeload } from './deload';
@@ -6,7 +7,7 @@ import { STRENGTH_ROTATION } from '../data/programme';
 import type { AppData, CheckIn, ISODate, Proposal, WeekStats } from './types';
 import { addDays, daysBetween, toISODate, weekDates, weekStart, uid } from './dates';
 import { dayTotals, loggedDays, resolveTargets } from './nutrition';
-import { exerciseHistory, isStalled, topKg, doneSets, roundTo } from './progression';
+import { exerciseHistory, isStalled, topKg, doneSets } from './progression';
 
 /*
  Adaptive coaching engine (deterministic, rule-based, unit-tested).
@@ -179,7 +180,7 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
       mk(
         'nutrition_maint',
         targets.kcal ? `Update your calorie target to ${newKcal} kcal` : `Set a calorie target of ${newKcal} kcal`,
-        `From your last ${exp.foodDays} complete food-logging days (average ${exp.avgIntake} kcal) and ${exp.weighIns} weigh-ins (trend ${exp.trendPerWeek >= 0 ? '+' : ''}${exp.trendPerWeek} kg/week), your maintenance works out at about ${exp.kcal} kcal/day${targets.maintenance ? ` — the current estimate is ${targets.maintenance}` : ''}. Adding your ${data.targets.surplus} kcal surplus gives ${newKcal}. Estimates are approximate; FORM re-checks every couple of weeks.`,
+        `From your last ${exp.foodDays} complete food-logging days (average ${exp.avgIntake} kcal) and ${exp.weighIns} weigh-ins (trend ${fmtDelta(exp.trendPerWeek, unit(), 2)}/week), your maintenance works out at about ${exp.kcal} kcal/day${targets.maintenance ? ` — the current estimate is ${targets.maintenance}` : ''}. Adding your ${data.targets.surplus} kcal surplus gives ${newKcal}. Estimates are approximate; FORM re-checks every couple of weeks.`,
         { kcal: exp.kcal, foodDays: exp.foodDays, weighIns: exp.weighIns },
       ),
     );
@@ -196,7 +197,7 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
         mk(
           'nutrition_kcal',
           'Reduce daily calories by 150',
-          `Your weight is rising about ${s} kg/week over the last 4 weeks (${trend.n} weigh-ins) — faster than the ~${GAIN_MIN_PER_WEEK}–${GAIN_MAX_PER_WEEK} kg/week that keeps a gain lean. A small 150 kcal trim should slow it without hurting training.`,
+          `Your weight is rising about ${fmtDelta(s, unit(), 2)}/week over the last 4 weeks (${trend.n} weigh-ins) — faster than the ~${fmtDelta(GAIN_MIN_PER_WEEK, unit(), 2)} to ${fmtDelta(GAIN_MAX_PER_WEEK, unit(), 2)}/week that keeps a gain lean. A small 150 kcal trim should slow it without hurting training.`,
           { delta: -150 },
         ),
       );
@@ -205,7 +206,7 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
         mk(
           'nutrition_kcal',
           'Add 150 calories a day',
-          `Your weight has changed ${s >= 0 ? '+' : ''}${s} kg/week over 4 weeks (${trend.n} weigh-ins) while you've logged food on ${Math.round(adherence * 100)}% of days. To build muscle you need a small surplus — try +150 kcal (e.g. a yoghurt and a banana).`,
+          `Your weight has changed ${fmtDelta(s, unit(), 2)}/week over 4 weeks (${trend.n} weigh-ins) while you've logged food on ${Math.round(adherence * 100)}% of days. To build muscle you need a small surplus — try +150 kcal (e.g. a yoghurt and a banana).`,
           { delta: 150 },
         ),
       );
@@ -243,12 +244,12 @@ export function generateProposals(data: AppData, today: ISODate = toISODate()): 
     if (!ex || ex.tracking !== 'weight_reps' || !isStalled(hist, 3) || has('deload', exId)) continue;
     const kg = topKg(hist[0].log);
     if (!kg) continue;
-    const to = roundTo(kg * 0.9, ex.increment ?? 2.5);
+    const to = snapKg(kg * 0.9, ex.increment ?? 2.5);
     out.push(
       mk(
         'deload',
-        `Reset ${ex.name} to ${to} kg`,
-        `${ex.name} has been stuck at ${kg} kg for 3 sessions. Dropping ~10% and building back up with clean reps usually breaks a plateau. Also check sleep, food and that you're resting 2 minutes between sets.`,
+        `Reset ${ex.name} to ${fmtW(to)}`,
+        `${ex.name} has been stuck at ${fmtW(kg)} for 3 sessions. Dropping ~10% and building back up with clean reps usually breaks a plateau. Also check sleep, food and that you're resting 2 minutes between sets.`,
         { exerciseId: exId, kg: to },
       ),
     );
@@ -319,6 +320,6 @@ export function insights(data: AppData, today: ISODate = toISODate()): string[] 
   const exp = estimateExpenditure(data, today);
   if (exp) out.push(`Measured maintenance: about ${exp.kcal} kcal/day (from ${exp.foodDays} food days and ${exp.weighIns} weigh-ins).`);
   const trend = weightTrend(data, 28, today);
-  if (trend) out.push(`Weight trend: ${trend.slopePerWeek >= 0 ? '+' : ''}${trend.slopePerWeek} kg/week over 4 weeks (lean-gain sweet spot: +${GAIN_MIN_PER_WEEK}–${GAIN_MAX_PER_WEEK}).`);
+  if (trend) out.push(`Weight trend: ${fmtDelta(trend.slopePerWeek, unit(), 2)}/week over 4 weeks (lean-gain sweet spot: ${fmtDelta(GAIN_MIN_PER_WEEK, unit(), 2)} to ${fmtDelta(GAIN_MAX_PER_WEEK, unit(), 2)}).`);
   return out;
 }

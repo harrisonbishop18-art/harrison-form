@@ -86,7 +86,7 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 20,
         note: PAIRS,
         items: [
-          p('low_incline_db_press', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the row. Start ~14 kg per hand; leave 2 good reps in reserve.' }),
+          p('low_incline_db_press', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the row. Leave 2 good reps in reserve.' }),
           p('chest_supported_row', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the press.' }),
           p('db_rdl', 3, 50, { repMin: 8, repMax: 10, startKg: 16, note: 'Pair 2 with the pulldown.' }),
           p('neutral_pulldown', 3, 40, { repMin: 10, repMax: 12, startKg: 40, note: 'Pair 2 with the RDL.' }),
@@ -142,7 +142,7 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 20,
         note: PAIRS,
         items: [
-          p('hip_thrust', 3, 60, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with back extensions. Start ~40 kg (bar + plates) or a light machine setting.' }),
+          p('hip_thrust', 3, 60, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with back extensions. Bar + plates, or a hip thrust machine.' }),
           p('back_extension', 2, 45, { repMin: 12, repMax: 15, note: 'Pair 1 with the hip thrust.' }),
           p('machine_chest_press', 3, 50, { repMin: 8, repMax: 12, startKg: 35, note: 'Pair 2 with the cable row.' }),
           p('seated_cable_row', 3, 50, { repMin: 10, repMax: 12, startKg: 45, note: 'Pair 2 with the chest press.' }),

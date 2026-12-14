@@ -79,7 +79,7 @@ export const EXERCISES: Exercise[] = [
     id: 'side_lying_er',
     name: 'Side-lying external rotation',
     muscles: ['Rotator cuff'],
-    equipment: 'Light dumbbell (1–3 kg) or none',
+    equipment: 'Light dumbbell (1–3 kg / 2–7 lb) or none',
     tracking: 'reps',
     pose: 'open_book',
     steps: [

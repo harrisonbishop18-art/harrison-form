@@ -239,6 +239,26 @@ try {
     assert.ok((await page.locator('.screen').count()) > 0);
   });
 
+  await step('Pounds: switch units, log a set in lb, stored in kg, shown in lb', async () => {
+    await go('settings');
+    await page.getByRole('tab', { name: 'Pounds (lb)' }).click();
+    await go(`session/strength_b/${date}`);
+    const card = page.locator('[data-exercise="machine_chest_press"]');
+    await card.getByLabel('Set 1 weight').fill('100');
+    await card.getByLabel('Set 1 reps').fill('10');
+    await card.getByLabel('Complete set 1').click();
+    await page.waitForTimeout(200);
+    const d = await data();
+    const w = d.workouts.find((x) => x.sessionId === 'strength_b' && x.date === date);
+    const kg = w.exercises.find((e) => e.exerciseId === 'machine_chest_press').sets[0].kg;
+    assert.ok(Math.abs(kg - 45.359) < 0.01, String(kg));
+    assert.equal(await card.getByLabel('Set 1 weight').inputValue(), '100');
+    await go('exercise/low_incline_db_press');
+    await page.getByText(/35\.3 lb/).first().waitFor();
+    await go('settings');
+    await page.getByRole('tab', { name: 'Kilograms (kg)' }).click();
+  });
+
   await step('Backup export produces a valid FORM file', async () => {
     await go('settings');
     await page.evaluate(() => { delete navigator.canShare; delete navigator.share; });

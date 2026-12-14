@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { update } from '../lib/store';
 import { applyHealthImport, parseHealthText } from '../lib/healthImport';
+import { unit } from '../lib/units';
 import { Icon, toast } from './ui';
 
 async function runImport(text: string): Promise<boolean> {
-  const imp = parseHealthText(text);
+  const imp = parseHealthText(text, unit());
   if (!imp.weighIns.length && !imp.activities.length) {
     toast('Nothing to import — run the “FORM Health” shortcut first (Settings → Apple Health).');
     return false;

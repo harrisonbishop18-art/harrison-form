@@ -1,3 +1,4 @@
+import { fmtW } from './units';
 import { EXERCISE_MAP, getExercise } from '../data/exercises';
 import { SESSION_MAP } from '../data/programme';
 import type { AppData, Exercise, ISODate, Prescription, SessionTemplate, WorkoutLog } from './types';
@@ -17,19 +18,19 @@ export function suggestionFor(data: AppData, ex: Exercise, rx: Prescription, exc
   const s = suggest(ex, rx, history);
   const override = data.nextKg[ex.id];
   if (override !== undefined && ex.tracking === 'weight_reps') {
-    return { ...s, kind: 'reduce', kg: override, headline: `Reset to ${override} kg`, reason: 'You accepted a reset for this lift. Build back up with clean reps.' };
+    return { ...s, kind: 'reduce', kg: override, headline: `Reset to ${fmtW(override)}`, reason: 'You accepted a reset for this lift. Build back up with clean reps.' };
   }
   // Deload week: hold the weight, no increases.
   if (ex.tracking === 'weight_reps' && (s.kind === 'increase' || s.kind === 'build') && isDeloadWeek(data)) {
     const lastKg = history[0] ? topKg(history[0].log) : undefined;
-    if (lastKg !== undefined) return { ...s, kind: 'repeat', kg: lastKg, headline: `Lighter week: ${lastKg} kg`, reason: 'Deload week — fewer sets at your usual weight, stop 3–4 reps short of failure. You come back fresher next week.' };
+    if (lastKg !== undefined) return { ...s, kind: 'repeat', kg: lastKg, headline: `Lighter week: ${fmtW(lastKg)}`, reason: 'Deload week — fewer sets at your usual weight, stop 3–4 reps short of failure. You come back fresher next week.' };
   }
   // A recent knee flag pauses any weight increase on leg-loading lifts.
   if (ex.kneeLoad && s.kind === 'increase') {
     const flag = recentKneeFlag(data);
     const lastKg = history[0] ? topKg(history[0].log) : undefined;
     if (flag && lastKg !== undefined) {
-      return { ...s, kind: 'caution', kg: lastKg, headline: `Stay at ${lastKg} kg`, reason: `Knee flagged on ${flag.date} (${flag.what}). Weight increases on leg lifts are paused for ${10} days. If it keeps happening, check with your physio.` };
+      return { ...s, kind: 'caution', kg: lastKg, headline: `Stay at ${fmtW(lastKg)}`, reason: `Knee flagged on ${flag.date} (${flag.what}). Weight increases on leg lifts are paused for ${10} days. If it keeps happening, check with your physio.` };
     }
   }
   return s;

@@ -11,6 +11,7 @@ import { itemKey, newWorkout, slotExercise, suggestionFor, workoutFor } from '..
 import { prettyDate, relativeDay, toISODate, uid } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { beep } from '../lib/sound';
+import { fmtW, fromUnit, toUnit, unit } from '../lib/units';
 import { gateLabel, kneeLocked } from '../lib/knee';
 import { deloadSession, isDeloadWeek } from '../lib/deload';
 import { sessionForDay } from '../lib/rehabDays';
@@ -377,7 +378,7 @@ function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, comp
         <div className="sets">
           <div className="set-row set-head">
             <span>Set</span>
-            {ex.tracking === 'weight_reps' && <span>kg</span>}
+            {ex.tracking === 'weight_reps' && <span>{unit()}</span>}
             {ex.tracking === 'time' ? <span>sec</span> : <span>reps</span>}
             <span />
           </div>
@@ -389,10 +390,10 @@ function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, comp
                   aria-label={`Set ${i + 1} weight`}
                   type="number"
                   inputMode="decimal"
-                  step="0.5"
-                  value={s.kg ?? ''}
-                  placeholder={String(sets[i - 1]?.kg ?? sug.kg ?? '')}
-                  onChange={(e) => setField(i, 'kg', e.target.value === '' ? undefined : Number(e.target.value))}
+                  step={unit() === 'lb' ? '1' : '0.5'}
+                  value={s.kg !== undefined ? toUnit(s.kg) : ''}
+                  placeholder={(() => { const k = sets[i - 1]?.kg ?? sug.kg; return k !== undefined ? String(toUnit(k)) : ''; })()}
+                  onChange={(e) => setField(i, 'kg', e.target.value === '' ? undefined : fromUnit(Number(e.target.value)))}
                 />
               )}
               {ex.tracking === 'time' ? (
@@ -649,14 +650,14 @@ function FinishSheet({ open, onClose, data, workout, completed, total, onFinish 
         <div className="finish-stats">
           <div><b>{mins}</b><small>minutes</small></div>
           <div><b>{sets}</b><small>sets</small></div>
-          <div><b>{vol.toLocaleString()}</b><small>kg volume</small></div>
+          <div><b>{Math.round(toUnit(vol)).toLocaleString()}</b><small>{unit()} volume</small></div>
         </div>
         {completed < total && <p className="callout small">{total - completed} item{total - completed === 1 ? '' : 's'} not ticked off — that's fine, whatever you logged is saved.</p>}
         {prs.length > 0 && (
           <div className="callout success">
             <b>New personal best{prs.length > 1 ? 's' : ''}</b>
             {prs.map((p) => (
-              <div key={p.exerciseId}>{EXERCISE_MAP[p.exerciseId]?.name}: {p.kg} kg × {p.reps}</div>
+              <div key={p.exerciseId}>{EXERCISE_MAP[p.exerciseId]?.name}: {fmtW(p.kg)} × {p.reps}</div>
             ))}
           </div>
         )}
