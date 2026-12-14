@@ -196,6 +196,15 @@ export const POSES: Record<string, Pose> = {
       { h: [48, 64], n: [55, 74], p: [80, 101], k: [109, 90], a: [138, 82], t: [143, 74], e: [70, 92], w: [80, 100] },
     ],
   },
+  incline_curl: {
+    hands: 'db',
+    props: '<line x1="86" y1="97" x2="120" y2="97" class="prop-thick"/><line x1="90" y1="97" x2="62" y2="70" class="prop-thick"/><line x1="102" y1="97" x2="102" y2="128" class="prop"/><line x1="70" y1="78" x2="70" y2="128" class="prop"/>',
+    caption: 'Upper arms hang straight down and stay still',
+    frames: [
+      { h: [62, 62], n: [70, 71], p: [97, 92], k: [120, 89], a: [124, 125], t: [132, 126], e: [69, 90], w: [68, 108] },
+      { h: [62, 62], n: [70, 71], p: [97, 92], k: [120, 89], a: [124, 125], t: [132, 126], e: [69, 90], w: [79, 72] },
+    ],
+  },
   curl: {
     hands: 'db',
     frames: [S({ w: [103, 82] }), S({ e: [101, 64], w: [114, 51] })],

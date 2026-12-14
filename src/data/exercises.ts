@@ -567,7 +567,7 @@ export const EXERCISES: Exercise[] = [
     tracking: 'weight_reps',
     increment: 1,
     loadNote: 'per hand',
-    pose: 'curl',
+    pose: 'incline_curl',
     steps: [
       'Sit back on a bench set to about 60°, arms hanging straight down.',
       'Curl both dumbbells up, keeping your upper arms still.',
