@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EXERCISE_MAP } from '../data/exercises';
 import { useWakeLock } from '../lib/wakeLock';
-import { itemSeconds, sessionMinutes, SESSION_MAP } from '../data/programme';
+import { blockMinutes, itemSeconds, sessionMinutes, SESSION_MAP } from '../data/programme';
 import { Figure } from '../components/Figure';
 import { Bar, fmtClock, fmtMin, Header, Icon, Sheet, toast } from '../components/ui';
 import { update, useData } from '../lib/store';
@@ -248,7 +248,7 @@ function BlockView({ index, block, data, workout, mutate, startRest, sessionType
         <span className="block-num">{index + 1}</span>
         <Icon name={sessionType === 'walk' ? 'walk' : BLOCK_ICON[block.kind] ?? 'train'} size={18} />
         <h2>{block.title}</h2>
-        <span className="muted small">{block.minutes} min</span>
+        <span className="muted small">{blockMinutes(block)} min</span>
       </div>
       {block.note && block.kind !== 'rehab' && <p className="block-note">{block.note}</p>}
       {block.kind === 'rehab' ? (

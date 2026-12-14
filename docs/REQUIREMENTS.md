@@ -4,7 +4,7 @@ Check these after every change. **A** = covered by automated test (`npm test` / 
 
 ## Training
 - [A] Day-by-day plan: 3 strength sessions/week on non-consecutive days (Mon/Wed/Fri, rotating A/B/C), never 4.
-- [A] Strength sessions ≈ 60 min, blocks in this order: Warm-up → Shoulder prep → Main → Accessories → Knee rehab (10 min) → Core → Cooldown.
+- [A] Strength sessions ≈ 45 min, blocks in this order: Warm-up → Shoulder prep → Main → Accessories → Knee rehab (10 min) → Core → Cooldown.
 - [M] Each exercise shows name, sets, reps/duration, rest, suggested start weight, instructions, animated demo, and logging (weight, reps, sets, notes) directly underneath.
 - [A] Logged sets are saved and survive reload; previous session is shown next time.
 - [A] Progressive overload: gradual (double progression), not every session; discomfort holds progression; reduce after repeated misses.

@@ -32,14 +32,6 @@ describe('programme integrity', () => {
     }
   });
 
-  it('strength sessions fit roughly in 60 minutes', () => {
-    for (const id of ['strength_a', 'strength_b', 'strength_c']) {
-      const mins = sessionSeconds(SESSION_MAP[id]) / 60;
-      expect(mins).toBeGreaterThan(48);
-      expect(mins).toBeLessThan(63);
-    }
-  });
-
   it('plans 3 strength sessions, never on consecutive days, and does not auto-prescribe knee-clearance exercises', () => {
     const strengthDays = WEEK_PLAN.filter((d) => d.primary === 'strength').map((d) => d.weekday).sort();
     expect(strengthDays).toEqual([1, 3, 5]);
@@ -319,5 +311,16 @@ describe('training volume and deloads', () => {
     expect(weekStreak(d, today)).toBe(0);
     d.workouts.push(wk(weekStart(today), 'strength_a', [{ exerciseId: bench.id, sets: sets(16, [10, 10]) }]));
     expect(weekStreak(d, today)).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('session length', () => {
+  it('strength sessions take about 45 minutes and keep the 10-minute rehab block', () => {
+    for (const s of SESSIONS.filter((x) => x.type === 'strength')) {
+      const min = sessionSeconds(s) / 60;
+      expect(min).toBeGreaterThanOrEqual(42);
+      expect(min).toBeLessThanOrEqual(47);
+      expect(s.blocks.find((b) => b.kind === 'rehab')!.minutes).toBe(10);
+    }
   });
 });

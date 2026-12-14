@@ -3,7 +3,8 @@ import type { PlanDay, Prescription, SessionBlock, SessionTemplate } from '../li
 /*
  Programme rationale (summarised in-app on the Train screen):
 
- • 3 resistance sessions a week (A/B/C), full-body-leaning. Each muscle group is
+ • 3 resistance sessions a week (A/B/C), full-body-leaning, ~45 min each
+   (main lifts in antagonist pairs to fit the time without cutting working sets much). Each muscle group is
    trained ~2–3×/week at ~9–15 hard sets, which research supports as effective
    for hypertrophy in trained-but-not-advanced lifters, while leaving 4 days
    for cardio, walking, mobility and recovery.
@@ -28,9 +29,11 @@ const p = (exerciseId: string, sets: number, rest: number, extra: Partial<Prescr
 const WARMUP: SessionBlock = {
   kind: 'warmup',
   title: 'Warm-up',
-  minutes: 5,
-  items: [p('bike_warmup', 1, 0, { seconds: 300 })],
+  minutes: 4,
+  items: [p('bike_warmup', 1, 0, { seconds: 240 })],
 };
+
+const PAIRS = 'Done in pairs to fit ~45 minutes: one set of the first exercise, rest, one set of its partner, rest, repeat. Rests shown are between those alternating sets.';
 
 const kneeRehab = (): SessionBlock => ({
   kind: 'rehab',
@@ -46,7 +49,7 @@ export const SESSIONS: SessionTemplate[] = [
     name: 'Strength A — Upper + Hinge',
     short: 'Strength A',
     type: 'strength',
-    minutes: 60,
+    minutes: 45,
     focus: 'Chest, back, hamstrings, side delts, biceps',
     why: 'Pairs a press and a row for balanced shoulders, with a hip hinge to train the posterior chain without loading the knee.',
     blocks: [
@@ -56,20 +59,20 @@ export const SESSIONS: SessionTemplate[] = [
         title: 'Shoulder preparation',
         minutes: 5,
         items: [
-          p('band_external_rotation', 2, 30, { repMin: 12, repMax: 12, perSide: true }),
-          p('band_pull_apart', 2, 30, { repMin: 15, repMax: 15 }),
-          p('wall_slide', 1, 0, { repMin: 8, repMax: 8 }),
+          p('band_external_rotation', 1, 15, { repMin: 12, repMax: 12, perSide: true }),
+          p('band_pull_apart', 2, 15, { repMin: 15, repMax: 15 }),
         ],
       },
       {
         kind: 'main',
         title: 'Main workout',
-        minutes: 28,
+        minutes: 20,
+        note: PAIRS,
         items: [
-          p('low_incline_db_press', 3, 120, { repMin: 8, repMax: 12, startKg: 14, note: 'Start ~14 kg per hand. Choose a weight that leaves 2 good reps in reserve.' }),
-          p('chest_supported_row', 3, 90, { repMin: 8, repMax: 12, startKg: 14 }),
-          p('db_rdl', 3, 90, { repMin: 8, repMax: 10, startKg: 16 }),
-          p('neutral_pulldown', 3, 75, { repMin: 10, repMax: 12, startKg: 40 }),
+          p('low_incline_db_press', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the row. Start ~14 kg per hand; leave 2 good reps in reserve.' }),
+          p('chest_supported_row', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the press.' }),
+          p('db_rdl', 3, 50, { repMin: 8, repMax: 10, startKg: 16, note: 'Pair 2 with the pulldown.' }),
+          p('neutral_pulldown', 3, 40, { repMin: 10, repMax: 12, startKg: 40, note: 'Pair 2 with the RDL.' }),
         ],
       },
       {
@@ -78,8 +81,8 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 7,
         note: 'Alternate between these two to save time.',
         items: [
-          p('cable_lateral_raise', 2, 45, { repMin: 12, repMax: 15, perSide: true, startKg: 5 }),
-          p('incline_db_curl', 2, 45, { repMin: 10, repMax: 12, startKg: 8 }),
+          p('cable_lateral_raise', 2, 0, { repMin: 12, repMax: 15, perSide: true, startKg: 5 }),
+          p('incline_db_curl', 2, 20, { repMin: 10, repMax: 12, startKg: 8 }),
         ],
       },
       kneeRehab(),
@@ -87,7 +90,7 @@ export const SESSIONS: SessionTemplate[] = [
         kind: 'core',
         title: 'Core',
         minutes: 3,
-        items: [p('dead_bug', 2, 30, { repMin: 8, repMax: 8, perSide: true })],
+        items: [p('dead_bug', 2, 15, { repMin: 8, repMax: 8, perSide: true })],
       },
       {
         kind: 'cooldown',
@@ -102,7 +105,7 @@ export const SESSIONS: SessionTemplate[] = [
     name: 'Strength B — Glutes + Push/Pull',
     short: 'Strength B',
     type: 'strength',
-    minutes: 60,
+    minutes: 45,
     focus: 'Glutes, hamstrings, chest, back, rear delts',
     why: 'Builds the glutes and hamstrings with knee-friendly hip extension, plus a machine press and cable row that are easy on the shoulders.',
     blocks: [
@@ -112,19 +115,20 @@ export const SESSIONS: SessionTemplate[] = [
         title: 'Shoulder preparation',
         minutes: 5,
         items: [
-          p('band_external_rotation', 2, 30, { repMin: 12, repMax: 12, perSide: true }),
-          p('wall_slide', 2, 30, { repMin: 8, repMax: 8 }),
+          p('band_external_rotation', 1, 15, { repMin: 12, repMax: 12, perSide: true }),
+          p('wall_slide', 2, 15, { repMin: 8, repMax: 8 }),
         ],
       },
       {
         kind: 'main',
         title: 'Main workout',
-        minutes: 28,
+        minutes: 20,
+        note: PAIRS,
         items: [
-          p('hip_thrust', 3, 120, { repMin: 8, repMax: 12, startKg: 40, note: 'Start ~40 kg (bar + plates) or a light machine setting.' }),
-          p('machine_chest_press', 3, 90, { repMin: 8, repMax: 12, startKg: 35 }),
-          p('seated_cable_row', 3, 90, { repMin: 10, repMax: 12, startKg: 45 }),
-          p('back_extension', 2, 60, { repMin: 12, repMax: 15 }),
+          p('hip_thrust', 3, 60, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with back extensions. Start ~40 kg (bar + plates) or a light machine setting.' }),
+          p('back_extension', 2, 45, { repMin: 12, repMax: 15, note: 'Pair 1 with the hip thrust.' }),
+          p('machine_chest_press', 3, 50, { repMin: 8, repMax: 12, startKg: 35, note: 'Pair 2 with the cable row.' }),
+          p('seated_cable_row', 3, 50, { repMin: 10, repMax: 12, startKg: 45, note: 'Pair 2 with the chest press.' }),
         ],
       },
       {
@@ -133,8 +137,8 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 7,
         note: 'Alternate between these two to save time.',
         items: [
-          p('face_pull', 2, 45, { repMin: 15, repMax: 20, startKg: 15 }),
-          p('hammer_curl', 2, 45, { repMin: 10, repMax: 12, startKg: 10 }),
+          p('face_pull', 2, 30, { repMin: 12, repMax: 15, startKg: 15 }),
+          p('hammer_curl', 2, 30, { repMin: 10, repMax: 12, startKg: 10 }),
         ],
       },
       kneeRehab(),
@@ -142,7 +146,7 @@ export const SESSIONS: SessionTemplate[] = [
         kind: 'core',
         title: 'Core',
         minutes: 3,
-        items: [p('pallof_press', 2, 30, { repMin: 10, repMax: 10, perSide: true })],
+        items: [p('pallof_press', 2, 15, { repMin: 10, repMax: 10, perSide: true })],
       },
       {
         kind: 'cooldown',
@@ -157,7 +161,7 @@ export const SESSIONS: SessionTemplate[] = [
     name: 'Strength C — Upper + Hinge',
     short: 'Strength C',
     type: 'strength',
-    minutes: 60,
+    minutes: 45,
     focus: 'Shoulders, back, glutes, triceps, rear delts',
     why: 'Uses the landmine press as a shoulder-friendly alternative to overhead pressing, single-arm work to fix imbalances, and a light hinge.',
     blocks: [
@@ -167,19 +171,20 @@ export const SESSIONS: SessionTemplate[] = [
         title: 'Shoulder preparation',
         minutes: 5,
         items: [
-          p('band_external_rotation', 2, 30, { repMin: 12, repMax: 12, perSide: true }),
-          p('band_pull_apart', 2, 30, { repMin: 15, repMax: 15 }),
+          p('band_external_rotation', 1, 15, { repMin: 12, repMax: 12, perSide: true }),
+          p('band_pull_apart', 2, 15, { repMin: 15, repMax: 15 }),
         ],
       },
       {
         kind: 'main',
         title: 'Main workout',
-        minutes: 28,
+        minutes: 20,
+        note: PAIRS,
         items: [
-          p('landmine_press', 3, 60, { repMin: 8, repMax: 12, perSide: true, startKg: 10, note: 'Weight = plates added to the bar. Alternate arms; rest is between sides.' }),
-          p('one_arm_db_row', 3, 60, { repMin: 10, repMax: 12, perSide: true, startKg: 18 }),
-          p('cable_pull_through', 3, 90, { repMin: 12, repMax: 15, startKg: 20 }),
-          p('single_arm_pulldown', 2, 45, { repMin: 10, repMax: 12, perSide: true, startKg: 15 }),
+          p('landmine_press', 3, 30, { repMin: 8, repMax: 12, perSide: true, startKg: 10, note: 'Pair 1 with the row. Weight = plates added to the bar. Do both arms, then go straight to the row.' }),
+          p('one_arm_db_row', 3, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 18, note: 'Pair 1 with the landmine press.' }),
+          p('cable_pull_through', 3, 35, { repMin: 12, repMax: 15, startKg: 20, note: 'Pair 2 with the pulldown.' }),
+          p('single_arm_pulldown', 2, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 15, note: 'Pair 2 with the pull-through.' }),
         ],
       },
       {
@@ -188,8 +193,8 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 7,
         note: 'Alternate between these two to save time.',
         items: [
-          p('rear_delt_fly', 2, 45, { repMin: 12, repMax: 15, startKg: 15 }),
-          p('rope_pushdown', 2, 45, { repMin: 10, repMax: 12, startKg: 15 }),
+          p('rear_delt_fly', 2, 20, { repMin: 12, repMax: 15, startKg: 15 }),
+          p('rope_pushdown', 2, 20, { repMin: 10, repMax: 12, startKg: 15 }),
         ],
       },
       kneeRehab(),
@@ -197,7 +202,7 @@ export const SESSIONS: SessionTemplate[] = [
         kind: 'core',
         title: 'Core',
         minutes: 3,
-        items: [p('side_plank', 2, 20, { seconds: 30, perSide: true })],
+        items: [p('side_plank', 2, 10, { seconds: 30, perSide: true })],
       },
       {
         kind: 'cooldown',
@@ -359,6 +364,11 @@ export function itemSeconds(item: Prescription): number {
 /** Minutes shown everywhere: strength is timed from its exercises; other sessions use their stated length. */
 export function sessionMinutes(s: SessionTemplate): number {
   return s.type === 'strength' ? Math.round(sessionSeconds(s) / 60) : s.minutes;
+}
+
+/** A block's real length from its exercises (at least 1 min). */
+export function blockMinutes(b: SessionBlock): number {
+  return Math.max(1, Math.round(b.items.reduce((t, i) => t + itemSeconds(i), 0) / 60));
 }
 
 export function sessionSeconds(s: SessionTemplate): number {

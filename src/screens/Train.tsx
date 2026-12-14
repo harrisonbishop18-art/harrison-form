@@ -76,7 +76,7 @@ export function TrainScreen() {
       <Sheet open={about} onClose={() => setAbout(false)} title="How your programme works">
         <div className="prose">
           <p><b>3 strength sessions a week</b> (A → B → C), not 4. Each muscle is trained 2–3 times a week with enough hard sets to grow, while leaving time to recover — the sweet spot for adding muscle while staying lean.</p>
-          <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → accessories → knee rehab (10 min) → core → cooldown. About 60 minutes.</p>
+          <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → accessories → knee rehab (10 min) → core → cooldown. About 45 minutes — main lifts are done in pairs to save time.</p>
           <p><b>Progression:</b> each lift has a rep range (e.g. 8–12). Add reps first; when every set hits the top of the range, FORM suggests a small weight increase. Two sessions below the range and it suggests a small step down. Any discomfort you flag blocks increases.</p>
           <p><b>Shoulders:</b> neutral grips, low-incline and machine pressing, supported rows, and no behind-the-neck or heavy overhead work. Every exercise can be swapped.</p>
           <p><b>Knee:</b> lower-body work is hip-focused (hip thrusts, Romanian deadlifts, back extensions). Squats, lunges and leg press stay off the plan until your physio clears them; the rehab block is for your prescribed programme.</p>
