@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { SESSIONS, SESSION_MAP, sessionMinutes } from '../data/programme';
+import { ADD_ON_IDS, SESSIONS, SESSION_MAP, sessionMinutes } from '../data/programme';
+import { isRehabDay, sessionForDay } from '../lib/rehabDays';
 import { useWakeLock } from '../lib/wakeLock';
 import { fmtClock, Header, Icon, Section, Sheet, toast } from '../components/ui';
 import { useData } from '../lib/store';
@@ -12,7 +13,9 @@ import { ActivityForm } from './Activity';
 const STATE_LABEL: Record<string, string> = { done: 'Done', skipped: 'Skipped', missed: 'Missed', today: 'Today', upcoming: '', before: '' };
 
 export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
-  const mins = sessionMinutes(d.session);
+  const data = useData();
+  const mins = sessionMinutes(sessionForDay(data, d.session, d.date));
+  const extra = isRehabDay(data, d.date) ? 'knee rehab' : 'abs';
   return (
     <button className={`day-row state-${d.state}`} onClick={onOpen}>
       <div className="day-date">
@@ -22,7 +25,7 @@ export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
       <div className="grow">
         <b>{d.session.name.split(' — ')[0]}{d.session.name.includes(' — ') && <em> {d.session.name.split(' — ').slice(1).join(' — ')}</em>}</b>
         <div className="tiny muted">
-          {mins} min
+          {mins} min · {extra}
           {d.optional.length ? ` · optional: ${d.optional.map((o) => o.short).join(', ')}` : ''}
         </div>
       </div>
@@ -62,7 +65,7 @@ export function TrainScreen() {
 
       <Section title="All sessions">
         <div className="session-grid">
-          {SESSIONS.map((s) => (
+          {SESSIONS.filter((s) => !ADD_ON_IDS.includes(s.id)).map((s) => (
             <button key={s.id} className="session-tile" onClick={() => navigate(`session/${s.id}/${today}`)}>
               <span className={`tile-type type-${s.type}`}>{s.type}</span>
               <b>{s.short}</b>
@@ -76,7 +79,7 @@ export function TrainScreen() {
       <Sheet open={about} onClose={() => setAbout(false)} title="How your programme works">
         <div className="prose">
           <p><b>3 strength sessions a week</b> (A → B → C), not 4. Each muscle is trained 2–3 times a week with enough hard sets to grow, while leaving time to recover — the sweet spot for adding muscle while staying lean.</p>
-          <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → accessories → knee rehab (10 min) → core → cooldown. About 45 minutes — main lifts are done in pairs to save time.</p>
+          <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → accessories → knee rehab or abs (10 min, alternating days) → core → cooldown. About 45 minutes — main lifts are done in pairs to save time.</p>
           <p><b>Progression:</b> each lift has a rep range (e.g. 8–12). Add reps first; when every set hits the top of the range, FORM suggests a small weight increase. Two sessions below the range and it suggests a small step down. Any discomfort you flag blocks increases.</p>
           <p><b>Shoulders:</b> neutral grips, low-incline and machine pressing, supported rows, and no behind-the-neck or heavy overhead work. Every exercise can be swapped.</p>
           <p><b>Knee:</b> lower-body work is hip-focused (hip thrusts, Romanian deadlifts, back extensions). Squats, lunges and leg press stay off the plan until your physio clears them; the rehab block is for your prescribed programme.</p>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SESSIONS, SESSION_MAP, sessionMinutes } from '../data/programme';
+import { ADD_ON_IDS, SESSIONS, SESSION_MAP, sessionMinutes } from '../data/programme';
 import { Header, Icon, Ring, Sheet, toast } from '../components/ui';
 import { update, useData } from '../lib/store';
 import { catchUpSuggestion, resolveWeek, weekStrengthCount, weekStreak } from '../lib/schedule';
@@ -9,6 +9,7 @@ import { navigate } from '../lib/router';
 import { inProgress, workoutFor } from '../lib/session';
 import { generateProposals } from '../lib/review';
 import { recentKneeFlag } from '../lib/knee';
+import { addOnForDay, isRehabDay, sessionForDay } from '../lib/rehabDays';
 
 function greeting() {
   const h = new Date().getHours();
@@ -36,7 +37,11 @@ export function TodayScreen() {
   const lastBackup = data.settings.lastBackupAt;
   const hasData = data.workouts.length + data.food.length > 5;
   const needsBackup = hasData && (!lastBackup || daysBetween(lastBackup.slice(0, 10), today) > 14);
-  const mins = sessionMinutes(session);
+  const mins = sessionMinutes(sessionForDay(data, session, today));
+  const rehabToday = isRehabDay(data, today);
+  const addOn = addOnForDay(data, session, today);
+  const addOnDone = addOn ? workoutFor(data, today, addOn.id)?.status === 'done' : false;
+  const hasSlot = !addOn;
 
   const setSwap = (id: string | null) =>
     update((d) => {
@@ -88,6 +93,7 @@ export function TodayScreen() {
         <div className="hero-meta">
           <span><Icon name="clock" size={14} /> {mins} min</span>
           <span>{session.focus}</span>
+          {hasSlot && <span>Includes 10 min {rehabToday ? 'knee rehab' : 'abs'}</span>}
         </div>
         <p className="why"><Icon name="info" size={14} /> {session.why}</p>
         {day.state === 'done' ? (
@@ -122,6 +128,17 @@ export function TodayScreen() {
           <Icon name="knee" size={16} />
           <p>Knee flagged {daysBetween(kneeFlag.date, today) === 0 ? 'today' : daysBetween(kneeFlag.date, today) === 1 ? 'yesterday' : `${daysBetween(kneeFlag.date, today)} days ago`} ({kneeFlag.what}). Leg weights stay where they are until it settles. If it persists or worsens, speak to your physio.</p>
         </div>
+      )}
+
+      {addOn && (
+        <button className={`card nudge link-card ${addOnDone ? 'done' : ''}`} onClick={() => navigate(`session/${addOn.id}/${today}`)}>
+          <Icon name={rehabToday ? 'knee' : 'spark'} />
+          <div className="grow">
+            <b>{addOnDone ? <>{addOn.short} done <Icon name="check" size={14} /></> : `Also today: ${addOn.name.replace(' — ', ' · ')}`}</b>
+            <div className="tiny muted">{rehabToday ? 'Knee rehab every second day — abs tomorrow.' : 'Abs today — knee rehab tomorrow.'}</div>
+          </div>
+          <Icon name="chevron" size={16} />
+        </button>
       )}
 
       {catchUp && day.state !== 'done' && (
@@ -196,7 +213,7 @@ export function TodayScreen() {
               : 'Do something different today, or skip it.'}
           </p>
           <div className="list">
-            {SESSIONS.filter((s) => s.id !== session.id).map((s) => (
+            {SESSIONS.filter((s) => s.id !== session.id && !ADD_ON_IDS.includes(s.id)).map((s) => (
               <button key={s.id} className="list-item" onClick={() => { setSwap(s.id); setChangeOpen(false); toast(`Today: ${s.short}`); }}>
                 <div className="grow">
                   <b>{s.name}</b>

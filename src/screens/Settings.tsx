@@ -1,3 +1,4 @@
+import { isRehabDay } from '../lib/rehabDays';
 import { CloudBackup } from '../components/CloudBackup';
 import { HealthSetup } from '../components/HealthImport';
 import { KNEE_GATES } from '../lib/knee';
@@ -9,7 +10,7 @@ import type { RehabExercise } from '../lib/types';
 import { resolveTargets, proteinPerKg } from '../lib/nutrition';
 import { downloadBackup, parseBackup, restoreBackup } from '../lib/backup';
 import { callAi } from '../lib/ai';
-import { daysBetween, prettyDate, toISODate, uid } from '../lib/dates';
+import { addDays, daysBetween, prettyDate, toISODate, uid } from '../lib/dates';
 
 function TextRow({ label, value, onChange, placeholder, multiline }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean }) {
   return (
@@ -60,7 +61,7 @@ function RehabEditor() {
   };
   return (
     <>
-      <p className="small muted">Enter the exercises your physio or surgeon has prescribed. They'll appear in the 10-minute Knee Rehab block of each session. Until then, sessions show a placeholder reminder.</p>
+      <p className="small muted">Enter the exercises your physio or surgeon has prescribed. They'll appear in the 10-minute Knee Rehab block on rehab days. Until then, sessions show a placeholder reminder.</p>
       {data.rehabProgramme.length > 0 && (
         <div className="card flush list">
           {data.rehabProgramme.map((r, i) => (
@@ -90,6 +91,27 @@ function RehabEditor() {
         )}
       </Sheet>
     </>
+  );
+}
+
+function RehabSchedule() {
+  const data = useData();
+  const s = data.settings;
+  const today = toISODate();
+  const rehabToday = isRehabDay(data, today);
+  return (
+    <div className="card stack">
+      <div className="eyebrow">How often</div>
+      <Segmented value={s.rehabPattern ?? 'alternate'} onChange={(v) => update((d) => { d.settings.rehabPattern = v; })} options={[{ value: 'alternate', label: 'Every 2nd day + abs' }, { value: 'daily', label: 'Every day' }]} />
+      {(s.rehabPattern ?? 'alternate') === 'alternate' && (
+        <>
+          <p className="small">Today is <b>{rehabToday ? 'a knee rehab day' : 'an abs day'}</b>. The 10-minute slot alternates: knee rehab one day, abs the next — inside your strength session, or as a short add-on on other days.</p>
+          <button className="btn secondary" onClick={() => update((d) => { d.settings.rehabAnchor = rehabToday ? addDays(today, 1) : today; })}>
+            Make today {rehabToday ? 'an abs day' : 'a knee rehab day'}
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -196,7 +218,10 @@ export function SettingsScreen({ focus }: { focus?: string }) {
 
       <div ref={rehabRef}>
         <Section title="Knee rehab programme">
-          <div className="stack"><RehabEditor /></div>
+          <div className="stack">
+            <RehabSchedule />
+            <RehabEditor />
+          </div>
         </Section>
       </div>
 

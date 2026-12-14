@@ -26,7 +26,7 @@ export function defaultData(): AppData {
       kneeSurgeryDate: '2025-12-01',
       kneeNotes: 'Patellar tendon rupture — surgical repair 1 Dec 2025.',
     },
-    settings: { restTimer: true, theme: 'system', pilatesEvery: 2 },
+    settings: { restTimer: true, theme: 'system', pilatesEvery: 2, rehabPattern: 'alternate', rehabAnchor: toISODate() },
     targets: { mode: 'auto', protein: 145, fibre: 30, surplus: 200 },
     rehabProgramme: [],
     swaps: {},
@@ -46,6 +46,13 @@ export function defaultData(): AppData {
 }
 
 /** Fill any fields missing from older/partial data with defaults. */
+function withRehabAnchor(s: AppData['settings']): AppData['settings'] {
+  // Knee rehab alternates with abs from the first day this setting exists (today = rehab day).
+  if (!s.rehabAnchor) s.rehabAnchor = toISODate();
+  if (!s.rehabPattern) s.rehabPattern = 'alternate';
+  return s;
+}
+
 function migrateKnee(p: AppData['profile']): AppData['profile'] {
   if (p.kneeCleared && !p.kneeClear) p.kneeClear = { loaded_bend: true };
   delete p.kneeCleared;
@@ -59,7 +66,7 @@ export function normalise(raw: Partial<AppData>): AppData {
     ...raw,
     version: DATA_VERSION,
     profile: migrateKnee({ ...d.profile, ...(raw.profile ?? {}) }),
-    settings: { ...d.settings, ...(raw.settings ?? {}) },
+    settings: withRehabAnchor({ ...d.settings, ...(raw.settings ?? {}) }),
     targets: { ...d.targets, ...(raw.targets ?? {}) },
     swaps: raw.swaps ?? {},
     nextKg: raw.nextKg ?? {},
@@ -263,7 +270,11 @@ export function loadInitial(): AppData {
   const raw = localStorage.getItem(KEY);
   if (raw) {
     try {
-      return normalise(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      const data = normalise(parsed);
+      // Persist one-off defaults (e.g. the rehab/abs anchor) so they don't move day to day.
+      if (!parsed?.settings?.rehabAnchor) persist(data);
+      return data;
     } catch (e) {
       // Corrupt data: keep a copy so nothing is silently lost, then start fresh.
       localStorage.setItem(`${KEY}.corrupt.${Date.now()}`, raw);

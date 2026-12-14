@@ -324,3 +324,30 @@ describe('session length', () => {
     }
   });
 });
+
+describe('knee rehab every second day, abs between', () => {
+  it('alternates by calendar day and swaps the rehab slot for abs', async () => {
+    const { isRehabDay, sessionForDay, addOnForDay } = await import('../src/lib/rehabDays');
+    const d = defaultData();
+    d.settings.rehabAnchor = '2026-12-14';
+    expect(isRehabDay(d, '2026-12-14')).toBe(true);
+    expect(isRehabDay(d, '2026-12-15')).toBe(false);
+    expect(isRehabDay(d, '2026-12-16')).toBe(true);
+    const a = SESSION_MAP.strength_a;
+    expect(sessionForDay(d, a, '2026-12-14')).toBe(a);
+    const absDay = sessionForDay(d, a, '2026-12-15');
+    expect(absDay.blocks.map((b) => b.kind)).toEqual(['warmup', 'shoulder', 'main', 'accessory', 'core', 'cooldown']);
+    expect(absDay.blocks.find((b) => b.title === 'Abs')).toBeTruthy();
+    const mins = sessionSeconds(absDay) / 60;
+    expect(mins).toBeGreaterThan(40);
+    expect(mins).toBeLessThan(47);
+    // Non-strength days get a 10-minute add-on.
+    expect(addOnForDay(d, SESSION_MAP.bike_intervals, '2026-12-15')?.id).toBe('abs_day');
+    expect(addOnForDay(d, SESSION_MAP.walk, '2026-12-16')?.id).toBe('knee_rehab_day');
+    expect(addOnForDay(d, a, '2026-12-15')).toBeNull();
+    expect(Math.round(sessionSeconds(SESSION_MAP.abs_day) / 60)).toBeGreaterThanOrEqual(9);
+    expect(Math.round(sessionSeconds(SESSION_MAP.abs_day) / 60)).toBeLessThanOrEqual(11);
+    d.settings.rehabPattern = 'daily';
+    expect(isRehabDay(d, '2026-12-15')).toBe(true);
+  });
+});

@@ -178,6 +178,17 @@ try {
     await page.getByText(/5:00\/km/).first().waitFor();
   });
 
+  await step('Abs day: the rehab slot becomes a 10-minute abs block', async () => {
+    await go('settings/rehab');
+    await page.getByRole('button', { name: 'Make today an abs day' }).click();
+    await go(`session/strength_c/${date}`);
+    const titles = (await page.locator('.block-head h2').allTextContents()).map((t) => t.toLowerCase());
+    assert.deepEqual(titles, ['warm-up', 'shoulder preparation', 'main workout', 'accessories', 'abs', 'cooldown']);
+    await page.getByText('Reverse crunch').first().waitFor();
+    await go('settings/rehab');
+    await page.getByRole('button', { name: 'Make today a knee rehab day' }).click();
+  });
+
   await step('Rehab protocol editor replaces the placeholder', async () => {
     await go('settings/rehab');
     await page.getByRole('button', { name: /Add prescribed exercise/ }).click();

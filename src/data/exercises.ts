@@ -642,6 +642,30 @@ export const EXERCISES: Exercise[] = [
 
   // ---------------- Core ----------------
   {
+    id: 'crunch',
+    name: 'Crunch',
+    muscles: ['Abs'],
+    equipment: 'Mat',
+    tracking: 'reps',
+    pose: 'crunch',
+    steps: ['Lie on your back, knees bent, feet flat, fingertips lightly by your ears.', 'Breathe out and curl your shoulders off the floor, ribs towards hips.', 'Pause, then lower slowly. Small range — no pulling on the neck.'],
+    cues: ['Ribs to hips', 'Chin off the chest'],
+    knee: 'Knees stay bent with feet on the floor — no load on the tendon.',
+    alternatives: ['dead_bug', 'reverse_crunch'],
+  },
+  {
+    id: 'reverse_crunch',
+    name: 'Reverse crunch',
+    muscles: ['Abs', 'Deep core'],
+    equipment: 'Mat',
+    tracking: 'reps',
+    pose: 'reverse_crunch',
+    steps: ['Lie on your back, arms by your sides, hips and knees bent to 90°.', 'Breathe out and curl your hips off the floor, bringing knees towards your chest.', 'Lower slowly until your feet are just above the floor. No swinging.'],
+    cues: ['Curl, don\'t swing', 'Slow on the way down'],
+    knee: 'The knee angle stays fixed, so the tendon isn\'t loaded.',
+    alternatives: ['dead_bug', 'crunch'],
+  },
+  {
     id: 'dead_bug',
     name: 'Dead bug',
     muscles: ['Deep core', 'Abs'],

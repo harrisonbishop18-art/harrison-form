@@ -304,6 +304,10 @@ export interface Settings {
   /** Encrypted cloud backup passphrase (kept on this phone so daily backups run automatically). */
   cloudKey?: string;
   cloudBackupAt?: ISOTime;
+  /** 'alternate': knee rehab every second day, abs on the others (default). 'daily': rehab every day. */
+  rehabPattern?: 'alternate' | 'daily';
+  /** A rehab day; days alternate from here. */
+  rehabAnchor?: ISODate;
   restTimer: boolean;
   theme: 'system' | 'dark' | 'light';
   pilatesEvery: 1 | 2;

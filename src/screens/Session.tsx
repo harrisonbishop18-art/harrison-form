@@ -13,6 +13,7 @@ import { navigate } from '../lib/router';
 import { beep } from '../lib/sound';
 import { gateLabel, kneeLocked } from '../lib/knee';
 import { deloadSession, isDeloadWeek } from '../lib/deload';
+import { sessionForDay } from '../lib/rehabDays';
 import { ActivityForm } from './Activity';
 
 const BLOCK_ICON: Record<string, string> = { warmup: 'activity', shoulder: 'shoulder', main: 'train', accessory: 'train', rehab: 'knee', core: 'spark', cooldown: 'stretch', cardio: 'bike', mobility: 'stretch', pilates: 'stretch' };
@@ -52,7 +53,8 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
   const data = useData();
   const base = SESSION_MAP[sessionId];
   const deload = isDeloadWeek(data, date);
-  const session = useMemo(() => (base && deload ? deloadSession(base) : base), [base, deload]);
+  const forDay = base ? sessionForDay(data, base, date) : base;
+  const session = useMemo(() => (forDay && deload ? deloadSession(forDay) : forDay), [forDay, deload]);
   const workout = workoutFor(data, date, sessionId);
   const [restUntil, setRestUntil] = useState<number | null>(null);
   const [finishOpen, setFinishOpen] = useState(false);

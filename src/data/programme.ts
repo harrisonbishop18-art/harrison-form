@@ -43,6 +43,23 @@ const kneeRehab = (): SessionBlock => ({
   note: 'Complete your prescribed knee rehabilitation programme.',
 });
 
+/** Abs day: replaces the knee-rehab slot every second day. Floor only, no knee loading. */
+export const ABS_BLOCK: SessionBlock = {
+  kind: 'core',
+  title: 'Abs',
+  minutes: 10,
+  note: 'Knee rehab is every second day — today is abs. Slow reps, breathe out on the effort.',
+  items: [
+    p('reverse_crunch', 3, 15, { repMin: 10, repMax: 15 }),
+    p('crunch', 2, 20, { repMin: 12, repMax: 15 }),
+    p('dead_bug', 2, 10, { repMin: 8, repMax: 10, perSide: true }),
+    p('side_plank', 2, 10, { seconds: 20, perSide: true }),
+  ],
+};
+
+/** Short add-on sessions for days whose main session has no rehab slot. Not part of the weekly plan. */
+export const ADD_ON_IDS = ['knee_rehab_day', 'abs_day'];
+
 export const SESSIONS: SessionTemplate[] = [
   {
     id: 'strength_a',
@@ -332,6 +349,26 @@ export const SESSIONS: SessionTemplate[] = [
         ],
       },
     ],
+  },
+  {
+    id: 'knee_rehab_day',
+    name: 'Knee rehab — 10 min',
+    short: 'Knee rehab',
+    type: 'mobility',
+    minutes: 10,
+    focus: 'Your prescribed knee rehab',
+    why: 'Knee rehab every second day, as you chose. Abs on the days in between.',
+    blocks: [kneeRehab()],
+  },
+  {
+    id: 'abs_day',
+    name: 'Abs — 10 min',
+    short: 'Abs',
+    type: 'mobility',
+    minutes: 10,
+    focus: 'Abs + deep core',
+    why: 'Abs on the days between knee rehab. Floor exercises, no knee loading.',
+    blocks: [ABS_BLOCK],
   },
 ];
 

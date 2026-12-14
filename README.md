@@ -47,6 +47,10 @@ suggests a reset.
 **Lighter weeks:** after ~6 straight training weeks (sooner if several lifts stall or most sets are all-out) FORM suggests
 a lighter week: same sessions and weights, ~40% fewer sets. Accepting it keeps your streak.
 
+**Knee rehab or abs:** the 10-minute slot alternates by day — knee rehab one day, abs (reverse crunch, crunch, dead bug,
+side plank) the next. On strength and stretch days it's part of the session; on bike/walk days Today shows it as a
+short add-on. Settings → Knee rehab programme lets you switch to every day or swap which day is which.
+
 **Knee safety:** knee-demanding movements are grouped (loaded knee bending, single-leg loading, deep bending/kneeling) and
 each stays locked until you tick that physio clearance in Settings; you can also note your physio's limits. FORM never
 writes or progresses rehab. A knee flag (moderate discomfort on any lift, or rehab marked painful) pauses weight
