@@ -10,7 +10,7 @@ import { describeSets, exerciseHistory, newPRs, doneSets, volume } from '../lib/
 import { itemKey, newWorkout, slotExercise, suggestionFor, workoutFor } from '../lib/session';
 import { prettyDate, relativeDay, toISODate, uid } from '../lib/dates';
 import { navigate } from '../lib/router';
-import { beep } from '../lib/sound';
+import { startRestSound, stopRestSound } from '../lib/restAudio';
 import { fmtW, fromUnit, toUnit, unit } from '../lib/units';
 import { gateLabel, kneeLocked } from '../lib/knee';
 import { deloadSession, isDeloadWeek } from '../lib/deload';
@@ -58,6 +58,12 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
   const session = useMemo(() => (forDay && deload ? deloadSession(forDay) : forDay), [forDay, deload]);
   const workout = workoutFor(data, date, sessionId);
   const [restUntil, setRestUntil] = useState<number | null>(null);
+  const restLabel = useRef('');
+  const skipRest = () => {
+    stopRestSound();
+    setRestUntil(null);
+  };
+  useEffect(() => () => stopRestSound(), []);
   const [finishOpen, setFinishOpen] = useState(false);
   const [logCardio, setLogCardio] = useState(false);
   useTick(1000);
@@ -68,14 +74,13 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
     return session.blocks.flatMap((b, bi) => b.items.map((rx, ii) => ({ b, bi, rx, ii, key: itemKey(bi, ii) })));
   }, [session]);
 
-  // Rest timer finish → beep once.
+  // Rest timer finished → clear it (the beeps are scheduled by restAudio).
   const restLeft = restUntil ? Math.ceil((restUntil - Date.now()) / 1000) : 0;
   const beeped = useRef(false);
   useEffect(() => {
     if (restUntil && restLeft <= 0 && !beeped.current) {
       beeped.current = true;
-      beep();
-      setTimeout(() => setRestUntil(null), 1500);
+      setTimeout(skipRest, 1500);
     }
     if (restUntil && restLeft > 0) beeped.current = false;
   }, [restLeft, restUntil]);
@@ -110,9 +115,15 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
     toast('Workout started — your progress saves automatically');
   };
 
-  const startRest = (sec: number) => {
+  const setRest = (sec: number) => {
+    const s = Math.max(1, Math.round(sec));
+    setRestUntil(Date.now() + s * 1000);
+    startRestSound(s, restLabel.current, skipRest);
+  };
+  const startRest = (sec: number, label = '') => {
     if (!data.settings.restTimer || sec <= 0) return;
-    setRestUntil(Date.now() + sec * 1000);
+    restLabel.current = label;
+    setRest(sec);
   };
 
   return (
@@ -199,9 +210,9 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
           <Icon name="clock" size={18} />
           <span className="rest-time">{restLeft > 0 ? fmtClock(restLeft) : 'Go!'}</span>
           <span className="muted small">rest</span>
-          <button className="pill" onClick={() => setRestUntil((r) => Math.max(Date.now() + 1000, (r ?? Date.now()) - 15000))} aria-label="15 seconds less">−15</button>
-          <button className="pill" onClick={() => setRestUntil((r) => (r ?? Date.now()) + 15000)} aria-label="15 seconds more">+15</button>
-          <button className="pill" onClick={() => setRestUntil(null)}>Skip</button>
+          <button className="pill" onClick={() => setRest(Math.max(1, restLeft - 15))} aria-label="15 seconds less">−15</button>
+          <button className="pill" onClick={() => setRest(Math.max(0, restLeft) + 15)} aria-label="15 seconds more">+15</button>
+          <button className="pill" onClick={skipRest}>Skip</button>
         </div>
       )}
 
@@ -244,7 +255,7 @@ function BackBtn() {
 
 type Mutate = (fn: (w: WorkoutLog, d: AppData) => void) => void;
 
-function BlockView({ index, block, data, workout, mutate, startRest, sessionType }: { index: number; block: SessionBlock; data: AppData; workout?: WorkoutLog; mutate: Mutate; startRest: (s: number) => void; sessionType: string }) {
+function BlockView({ index, block, data, workout, mutate, startRest, sessionType }: { index: number; block: SessionBlock; data: AppData; workout?: WorkoutLog; mutate: Mutate; startRest: (s: number, label?: string) => void; sessionType: string }) {
   return (
     <section className={`block block-${block.kind}`}>
       <div className="block-head">
@@ -272,7 +283,7 @@ const EFFORTS: { v: Effort; l: string }[] = [
   { v: 'max', l: 'All-out' },
 ];
 
-function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, compact }: { rx: Prescription; itemKey: string; data: AppData; workout?: WorkoutLog; mutate: Mutate; startRest: (s: number) => void; compact?: boolean }) {
+function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, compact }: { rx: Prescription; itemKey: string; data: AppData; workout?: WorkoutLog; mutate: Mutate; startRest: (s: number, label?: string) => void; compact?: boolean }) {
   const log = logFor(workout, rx);
   const ex = log ? EXERCISE_MAP[log.exerciseId] : slotExercise(data, rx);
   const history = useMemo(() => exerciseHistory(data.workouts, ex.id, workout?.id), [data.workouts, ex.id, workout?.id]);
@@ -314,7 +325,7 @@ function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, comp
         if (ex.tracking === 'time' && s.seconds === undefined) s.seconds = sug.targets[i] ?? rx.seconds;
         s.done = true;
         const isLast = l.sets.filter((x) => x.done).length >= rx.sets;
-        if (!isLast) startRest(rx.restSec);
+        if (!isLast) startRest(rx.restSec, `${ex.name} · ${l.sets.filter((x) => x.done).length} of ${rx.sets} sets done`);
       } else s.done = false;
     });
 

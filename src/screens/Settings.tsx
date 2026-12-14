@@ -259,6 +259,17 @@ export function SettingsScreen({ focus }: { focus?: string }) {
             <input type="checkbox" checked={data.settings.restTimer} onChange={(e) => update((d) => (d.settings.restTimer = e.target.checked))} />
             <span>Rest timer after each set</span>
           </label>
+          {data.settings.restTimer && (
+            <label className="numfield">
+              <span>Rest timer alert</span>
+              <Segmented value={data.settings.restAlert ?? 'lock'} onChange={(v) => update((d) => (d.settings.restAlert = v as 'lock' | 'beeps'))} options={[{ value: 'lock', label: 'Lock screen' }, { value: 'beeps', label: 'Beeps only' }]} />
+              <span className="tiny muted">
+                {(data.settings.restAlert ?? 'lock') === 'lock'
+                  ? 'Countdown shows on your lock screen and beeps at 3, 2, 1 even with the phone locked. It plays as audio, so it pauses Spotify or other music during rests.'
+                  : 'Beeps at 3, 2, 1 over your music. Only works with FORM open on screen.'}
+              </span>
+            </label>
+          )}
           <label className="numfield">
             <span>Optional Pilates on Saturdays</span>
             <Segmented value={String(data.settings.pilatesEvery)} onChange={(v) => update((d) => (d.settings.pilatesEvery = Number(v) as 1 | 2))} options={[{ value: '1', label: 'Every week' }, { value: '2', label: 'Every 2 weeks' }]} />

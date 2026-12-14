@@ -200,6 +200,20 @@ try {
     assert.equal(await page.getByText('Complete your prescribed knee rehabilitation programme.').count(), 0);
   });
 
+  await step('Rest timer shows on the lock screen and can be skipped', async () => {
+    await go(`session/strength_a/${date}`);
+    // First set 1 of an exercise that has a set 2 (one-set exercises don't start a rest).
+    const idx = await page.locator('button.set-check').evaluateAll((bs) => bs.findIndex((b, i) => b.getAttribute('aria-label') === 'Complete set 1' && !b.classList.contains('on') && bs[i + 1]?.getAttribute('aria-label') === 'Complete set 2'));
+    await page.locator('button.set-check').nth(idx).click();
+    await page.locator('.rest-bar').waitFor();
+    const meta = await page.evaluate(() => ({ t: navigator.mediaSession.metadata?.title, a: navigator.mediaSession.metadata?.artist }));
+    assert.match(meta.t ?? '', /^Rest · \d:\d\d$/);
+    assert.match(meta.a ?? '', /^.+ · 1 of \d sets done$/);
+    await page.locator('.rest-bar').getByRole('button', { name: 'Skip' }).click();
+    assert.equal(await page.locator('.rest-bar').count(), 0);
+    assert.equal(await page.evaluate(() => navigator.mediaSession.metadata), null);
+  });
+
   await step('Weekly check-in saves a summary', async () => {
     await go('checkin');
     await page.getByRole('button', { name: "Let's go" }).click();

@@ -311,6 +311,8 @@ export interface Settings {
   /** A rehab day; days alternate from here. */
   rehabAnchor?: ISODate;
   restTimer: boolean;
+  /** How the rest timer alerts: lock-screen countdown (pauses music) or in-app beeps over music. */
+  restAlert?: 'lock' | 'beeps';
   theme: 'system' | 'dark' | 'light';
   pilatesEvery: 1 | 2;
 }
