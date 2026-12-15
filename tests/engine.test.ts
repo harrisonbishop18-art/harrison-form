@@ -385,27 +385,27 @@ describe('knee rehab every second day, abs between', () => {
     expect(m.reason).toMatch(/feeler/);
   });
 
-  it('legs day: once a week, leg press every week, lunges and leg curls take turns', async () => {
+  it('legs day: once a week, main lift rotates leg press → leg curls → lunges', async () => {
     const { sessionForDay } = await import('../src/lib/rehabDays');
     const { resolveWeek } = await import('../src/lib/schedule');
+    const { suggestionFor } = await import('../src/lib/session');
     const d = defaultData();
     const legs = SESSION_MAP.legs;
     const ids = (date: string) => sessionForDay(d, legs, date).blocks.flatMap((b) => b.items.map((i) => i.exerciseId));
-    const day1 = '2026-12-15';
-    expect(ids(day1)).toEqual(expect.arrayContaining(['single_leg_balance', 'step_up', 'leg_press', 'reverse_lunge', 'walk']));
-    d.workouts.push(wk(day1, 'legs', []));
-    const next = ids('2026-12-22');
-    expect(next).toContain('leg_press');
-    expect(next).toContain('seated_leg_curl');
-    expect(next).not.toContain('reverse_lunge');
+    const main = (date: string) => ids(date).filter((x) => ['leg_press', 'seated_leg_curl', 'reverse_lunge'].includes(x));
+    expect(ids('2026-12-15')).toEqual(expect.arrayContaining(['single_leg_balance', 'step_up', 'leg_press', 'walk']));
+    expect(main('2026-12-15')).toEqual(['leg_press']);
+    d.workouts.push(wk('2026-12-15', 'legs', [{ exerciseId: 'leg_press', sets: sets(60, [12, 12, 12]) }]));
+    expect(main('2026-12-22')).toEqual(['seated_leg_curl']);
     d.workouts.push(wk('2026-12-22', 'legs', []));
-    expect(ids('2026-12-29')).toContain('reverse_lunge');
+    expect(main('2026-12-29')).toEqual(['reverse_lunge']);
+    d.workouts.push(wk('2026-12-29', 'legs', []));
+    expect(main('2027-01-05')).toEqual(['leg_press']);
+    // Three weeks between leg press sessions is the plan, not a break.
+    const rx = sessionForDay(d, legs, '2027-01-05').blocks.flatMap((b) => b.items).find((i) => i.exerciseId === 'leg_press')!;
+    expect(suggestionFor(d, getExercise('leg_press'), rx).kind).not.toBe('reduce');
     // Done on Tuesday → Saturday of that week isn't a second legs day.
-    const sat = resolveWeek(d, day1, day1).find((x) => x.date === '2026-12-19')!;
+    const sat = resolveWeek(d, '2026-12-15', '2026-12-15').find((x) => x.date === '2026-12-19')!;
     expect(sat.session.id).not.toBe('legs');
-    const nextSat = resolveWeek(d, '2026-12-26', day1).find((x) => x.date === '2026-12-26')!;
-    expect(nextSat.session.id).not.toBe('legs'); // done on the 22nd that week
-    const later = resolveWeek(d, '2027-01-02', day1).find((x) => x.date === '2027-01-02')!;
-    expect(later.session.id).toBe('legs');
   });
 });

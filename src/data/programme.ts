@@ -33,6 +33,14 @@ const WARMUP: SessionBlock = {
   items: [p('bike_warmup', 1, 0, { seconds: 240 })],
 };
 
+/** Legs day main lift: one per session, in this order. */
+export const LEGS_ROTATION: Prescription[] = [
+  p('leg_press', 3, 90, { repMin: 10, repMax: 15, startKg: 40, rotating: true }),
+  p('seated_leg_curl', 3, 75, { repMin: 10, repMax: 15, rotating: true }),
+  p('reverse_lunge', 3, 75, { repMin: 8, repMax: 12, perSide: true, rotating: true }),
+];
+const LEGS_NOTE = 'Rotates each session: leg press → leg curls → lunges.';
+
 const PAIRS = 'Done in pairs to fit ~45 minutes: one set of the first exercise, rest, one set of its partner, rest, repeat. Rests shown are between those alternating sets.';
 
 const kneeRehab = (): SessionBlock => ({
@@ -357,13 +365,12 @@ export const SESSIONS: SessionTemplate[] = [
     type: 'strength',
     minutes: 40,
     focus: 'Balance, single-leg strength, quads + hamstrings',
-    why: 'Your weekly leg and physio session. Leg press every week so it progresses steadily; lunges and leg curls take turns each week.',
+    why: 'Your weekly leg and physio session. The main lift rotates each session: leg press, then leg curls, then lunges.',
     blocks: [
       WARMUP,
       { kind: 'mobility', title: 'Balance (physio)', minutes: 5, note: 'Your physio’s balance drills. Each leg.', items: [p('single_leg_balance', 3, 15, { seconds: 30, perSide: true })] },
       { kind: 'main', title: 'Single-leg strength', minutes: 8, items: [p('step_up', 3, 60, { repMin: 8, repMax: 10, perSide: true })] },
-      { kind: 'main', title: 'Main lift', minutes: 8, items: [p('leg_press', 3, 90, { repMin: 10, repMax: 15, startKg: 40 })] },
-      { kind: 'accessory', title: 'This week: lunges', minutes: 7, note: 'Lunges and leg curls take turns each week.', items: [p('reverse_lunge', 3, 60, { repMin: 8, repMax: 12, perSide: true })] },
+      { kind: 'main', title: 'Main lift: leg press', minutes: 8, note: LEGS_NOTE, items: [LEGS_ROTATION[0]] },
       { kind: 'cooldown', title: 'Walk', minutes: 10, items: [p('walk', 1, 0, { seconds: 600 })] },
     ],
   },

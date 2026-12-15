@@ -55,6 +55,8 @@ export interface Prescription {
   /** Seconds for timed holds/items. */
   seconds?: number;
   perSide?: boolean;
+  /** Part of a rotation (done every few weeks) — longer gaps are normal, not a break. */
+  rotating?: boolean;
   restSec: number;
   /** Suggested starting load in kg when there is no history. */
   startKg?: number;

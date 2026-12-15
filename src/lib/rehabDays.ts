@@ -1,6 +1,6 @@
 import type { AppData, ISODate, SessionBlock, SessionTemplate } from './types';
 import { daysBetween, toISODate } from './dates';
-import { ABS_BLOCK, SESSION_MAP } from '../data/programme';
+import { ABS_BLOCK, LEGS_ROTATION, SESSION_MAP } from '../data/programme';
 
 /**
  * Knee rehab every second day, a 10-minute abs block on the days in between.
@@ -14,19 +14,13 @@ export function isRehabDay(data: AppData, date: ISODate = toISODate()): boolean 
 }
 
 /** The session as it should be done on that date: on abs days the knee-rehab slot becomes abs (and the short core block is dropped, since abs covers it). */
-/** Legs day: leg press every week; lunges and leg curls take turns (by how many legs sessions came before). */
+/** Legs day: the main lift rotates each session (leg press → leg curls → lunges), by how many legs sessions came before. */
 export function legsForDay(data: AppData, s: SessionTemplate, date: ISODate): SessionTemplate {
   if (s.id !== 'legs') return s;
   const before = new Set(data.workouts.filter((w) => w.sessionId === 'legs' && w.status === 'done' && w.date < date).map((w) => w.date)).size;
-  if (before % 2 === 0) return s;
-  return {
-    ...s,
-    blocks: s.blocks.map((b) =>
-      b.items.some((i) => i.exerciseId === 'reverse_lunge')
-        ? { ...b, title: 'This week: leg curls', items: b.items.map((i) => (i.exerciseId === 'reverse_lunge' ? { ...i, exerciseId: 'seated_leg_curl', perSide: false, repMin: 10, repMax: 15 } : i)) }
-        : b,
-    ),
-  };
+  const rx = LEGS_ROTATION[before % LEGS_ROTATION.length];
+  const name = { leg_press: 'leg press', seated_leg_curl: 'leg curls', reverse_lunge: 'lunges' }[rx.exerciseId] ?? 'main lift';
+  return { ...s, blocks: s.blocks.map((b) => (b.items.some((i) => i.rotating) ? { ...b, title: `Main lift: ${name}`, items: [rx] } : b)) };
 }
 
 export function sessionForDay(data: AppData, s0: SessionTemplate, date: ISODate): SessionTemplate {

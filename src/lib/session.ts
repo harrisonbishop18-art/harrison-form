@@ -71,7 +71,8 @@ function afterBreak(ex: Exercise, rx: Prescription, history: HistoryEntry[], ref
   const last = history[0];
   const lastKg = last ? topKg(last.log) : undefined;
   if (!last || !lastKg) return null;
-  const days = daysBetween(last.date, ref);
+  // Lifts in a rotation come round every few weeks by design: only count time beyond that.
+  const days = daysBetween(last.date, ref) - (rx.rotating ? 21 : 0);
   const hit = BREAK_STEPS.find(([d]) => days >= d);
   if (!hit) return null;
   const kg = snapKg(lastKg * hit[1], ex.increment ?? 2.5);
@@ -82,7 +83,7 @@ function afterBreak(ex: Exercise, rx: Prescription, history: HistoryEntry[], ref
     kg,
     targets: Array(rx.sets).fill(aim),
     headline: `Back after a break: ${fmtW(kg)}`,
-    reason: `${Math.floor(days / 7)} weeks since you last did this (${fmtW(lastKg)}). Start about ${Math.round((1 - hit[1]) * 100)}% lighter — strength comes back quickly, so you'll be back up within a few sessions.`,
+    reason: `${Math.floor(daysBetween(last.date, ref) / 7)} weeks since you last did this (${fmtW(lastKg)}). Start about ${Math.round((1 - hit[1]) * 100)}% lighter — strength comes back quickly, so you'll be back up within a few sessions.`,
   };
 }
 
