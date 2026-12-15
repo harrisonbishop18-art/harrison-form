@@ -364,4 +364,26 @@ export const POSES: Record<string, Pose> = {
     ],
   },
   stand: { frames: [STAND, STAND] },
+  single_leg_balance: {
+    caption: 'Stand tall on one leg, hand near a support',
+    frames: [
+      F({ k: [98, 104], a: [98, 125], t: [94, 126], k2: [102, 104], a2: [102, 125], t2: [106, 126] }),
+      F({ k: [98, 104], a: [98, 125], t: [94, 126], k2: [114, 90], a2: [112, 110], t2: [118, 112] }),
+    ],
+  },
+  lunge: {
+    caption: 'Step back, lower under control, drive up through the front foot',
+    frames: [
+      S({}),
+      { h: [98, 50], n: [98, 61], p: [98, 95], k: [120, 102], a: [118, 125], t: [126, 126], k2: [86, 117], a2: [66, 120], t2: [60, 126], e: [98, 78], w: [98, 95] },
+    ],
+  },
+  seated_leg_curl: {
+    props: '<line x1="72" y1="97" x2="114" y2="97" class="prop-thick"/><line x1="72" y1="97" x2="66" y2="56" class="prop-thick"/><line x1="92" y1="97" x2="92" y2="128" class="prop"/>',
+    caption: 'Pull your heels down and under, lower slowly',
+    frames: [
+      { h: [72, 46], n: [74, 57], p: [80, 94], k: [112, 92], a: [140, 94], t: [146, 86], e: [82, 76], w: [98, 90] },
+      { h: [72, 46], n: [74, 57], p: [80, 94], k: [112, 92], a: [110, 120], t: [118, 124], e: [82, 76], w: [98, 90] },
+    ],
+  },
 };

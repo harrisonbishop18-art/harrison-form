@@ -68,6 +68,8 @@ export function resolveWeek(data: AppData, anyDate: ISODate = toISODate(), today
       // A missed day doesn't advance the rotation, so the session is still due next time.
       sessionId = doneThatDay ? doneThatDay.sessionId : rotation;
     }
+    // Legs is once a week: if it was already done earlier this week, Saturday becomes steady cardio.
+    if (sessionId === 'legs' && data.workouts.some((w) => w.sessionId === 'legs' && w.status === 'done' && w.date !== date && dates.includes(w.date))) sessionId = 'bike_steady';
     const swapTo = data.days[date]?.swapTo;
     const effective = swapTo ?? sessionId;
     const done = isDone(data, date, effective);

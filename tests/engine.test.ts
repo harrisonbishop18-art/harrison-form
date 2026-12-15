@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getExercise, EXERCISES } from '../src/data/exercises';
-import { SESSIONS, SESSION_MAP, sessionSeconds, WEEK_PLAN } from '../src/data/programme';
+import { SESSIONS, SESSION_MAP, sessionSeconds, WEEK_PLAN, STRENGTH_ROTATION } from '../src/data/programme';
 import { suggest, exerciseHistory, describeSets, isStalled, e1rm, newPRs } from '../src/lib/progression';
 import type { AppData, ExerciseLog, Prescription, WorkoutLog } from '../src/lib/types';
 import { defaultData, migrateV1, normalise } from '../src/lib/store';
@@ -35,7 +35,8 @@ describe('programme integrity', () => {
   it('plans 3 strength sessions, never on consecutive days, and does not auto-prescribe knee-clearance exercises', () => {
     const strengthDays = WEEK_PLAN.filter((d) => d.primary === 'strength').map((d) => d.weekday).sort();
     expect(strengthDays).toEqual([1, 3, 5]);
-    for (const s of SESSIONS) for (const b of s.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).kneeGate).toBeFalsy();
+    // Only the weekly legs + physio session (the user's own physio-led plan) contains knee-gated lifts.
+    for (const s of SESSIONS.filter((x) => x.id !== 'legs')) for (const b of s.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).kneeGate).toBeFalsy();
   });
 
   it('bike interval session matches the 30-minute structure', () => {
@@ -316,7 +317,7 @@ describe('training volume and deloads', () => {
 
 describe('session length', () => {
   it('strength sessions take about 45 minutes and keep the 10-minute rehab block', () => {
-    for (const s of SESSIONS.filter((x) => x.type === 'strength')) {
+    for (const s of SESSIONS.filter((x) => STRENGTH_ROTATION.includes(x.id))) {
       const min = sessionSeconds(s) / 60;
       expect(min).toBeGreaterThanOrEqual(42);
       expect(min).toBeLessThanOrEqual(47);
@@ -383,5 +384,28 @@ describe('knee rehab every second day, abs between', () => {
     const m = suggestionFor(d, machine, slot);
     expect(m.reason).toMatch(/feeler/);
   });
-});
 
+  it('legs day: once a week, leg press every week, lunges and leg curls take turns', async () => {
+    const { sessionForDay } = await import('../src/lib/rehabDays');
+    const { resolveWeek } = await import('../src/lib/schedule');
+    const d = defaultData();
+    const legs = SESSION_MAP.legs;
+    const ids = (date: string) => sessionForDay(d, legs, date).blocks.flatMap((b) => b.items.map((i) => i.exerciseId));
+    const day1 = '2026-12-15';
+    expect(ids(day1)).toEqual(expect.arrayContaining(['single_leg_balance', 'step_up', 'leg_press', 'reverse_lunge', 'walk']));
+    d.workouts.push(wk(day1, 'legs', []));
+    const next = ids('2026-12-22');
+    expect(next).toContain('leg_press');
+    expect(next).toContain('seated_leg_curl');
+    expect(next).not.toContain('reverse_lunge');
+    d.workouts.push(wk('2026-12-22', 'legs', []));
+    expect(ids('2026-12-29')).toContain('reverse_lunge');
+    // Done on Tuesday → Saturday of that week isn't a second legs day.
+    const sat = resolveWeek(d, day1, day1).find((x) => x.date === '2026-12-19')!;
+    expect(sat.session.id).not.toBe('legs');
+    const nextSat = resolveWeek(d, '2026-12-26', day1).find((x) => x.date === '2026-12-26')!;
+    expect(nextSat.session.id).not.toBe('legs'); // done on the 22nd that week
+    const later = resolveWeek(d, '2027-01-02', day1).find((x) => x.date === '2027-01-02')!;
+    expect(later.session.id).toBe('legs');
+  });
+});

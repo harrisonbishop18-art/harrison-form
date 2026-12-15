@@ -345,6 +345,8 @@ function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, comp
             {ex.loadNote && <span>· {ex.loadNote}</span>}
           </div>
           {lastFor && <div className="tiny accent">{lastFor}</div>}
+          {ex.kneeGate && kneeLocked(ex, data.profile) && <div className="tiny warn">Only with your physio’s OK for {gateLabel(ex.kneeGate).toLowerCase()}. Once cleared, tick it in Settings → Shoulder &amp; knee.</div>}
+          {ex.kneeGate && !kneeLocked(ex, data.profile) && data.profile.kneeLimits && <div className="tiny warn">Physio limits: {data.profile.kneeLimits}</div>}
         </div>
         {!tracksSets && (
           <button className={`check-btn ${complete ? 'on' : ''}`} onClick={tickDone} aria-label={`Mark ${ex.name} done`}>
