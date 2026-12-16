@@ -96,8 +96,8 @@ export const SESSIONS: SessionTemplate[] = [
         items: [
           p('low_incline_db_press', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the row. Leave 2 good reps in reserve.' }),
           p('chest_supported_row', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the press.' }),
-          p('db_rdl', 3, 50, { repMin: 8, repMax: 10, startKg: 16, note: 'Pair 2 with the pulldown.' }),
-          p('neutral_pulldown', 3, 40, { repMin: 10, repMax: 12, startKg: 40, note: 'Pair 2 with the RDL.' }),
+          p('db_rdl', 3, 50, { repMin: 8, repMax: 10, startKg: 16, note: 'Pair 2 with the Y-raise.' }),
+          p('prone_y_raise', 3, 40, { repMin: 10, repMax: 12, note: 'Stability pick — pair 2 with the RDL. Very light or no weight, slow, pause at the top.' }),
         ],
       },
       {
@@ -138,8 +138,8 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 20,
         note: PAIRS,
         items: [
-          p('hip_thrust', 3, 60, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with back extensions. Bar + plates, or a hip thrust machine.' }),
-          p('back_extension', 2, 45, { repMin: 12, repMax: 15, note: 'Pair 1 with the hip thrust.' }),
+          p('hip_thrust', 3, 60, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with single-leg bridges. Bar + plates, or a hip thrust machine.' }),
+          p('single_leg_bridge', 2, 45, { repMin: 8, repMax: 12, perSide: true, note: 'Stability pick — pair 1 with the hip thrust. Slow, hips level, 2 s pause at the top.' }),
           p('machine_chest_press', 3, 50, { repMin: 8, repMax: 12, startKg: 35, note: 'Pair 2 with the cable row.' }),
           p('seated_cable_row', 3, 50, { repMin: 10, repMax: 12, startKg: 45, note: 'Pair 2 with the chest press.' }),
         ],
@@ -184,8 +184,8 @@ export const SESSIONS: SessionTemplate[] = [
         items: [
           p('landmine_press', 3, 30, { repMin: 8, repMax: 12, perSide: true, startKg: 10, note: 'Pair 1 with the row. Weight = plates added to the bar. Do both arms, then go straight to the row.' }),
           p('one_arm_db_row', 3, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 18, note: 'Pair 1 with the landmine press.' }),
-          p('cable_pull_through', 3, 35, { repMin: 12, repMax: 15, startKg: 20, note: 'Pair 2 with the pulldown.' }),
-          p('single_arm_pulldown', 2, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 15, note: 'Pair 2 with the pull-through.' }),
+          p('kickstand_rdl', 3, 35, { repMin: 8, repMax: 10, perSide: true, startKg: 8, note: 'Stability pick — pair 2 with the pulldown. Light, 3 s down, feel the stretch.' }),
+          p('single_arm_pulldown', 2, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 15, note: 'Pair 2 with the kickstand RDL.' }),
         ],
       },
       {

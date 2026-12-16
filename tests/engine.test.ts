@@ -415,4 +415,14 @@ describe('weight sessions end with knee rehab and abs in turn', () => {
     const sat = resolveWeek(d, '2026-12-15', '2026-12-15').find((x) => x.date === '2026-12-19')!;
     expect(sat.session.id).not.toBe('legs');
   });
+
+  it('each weight session swaps one main lift for a light stability pick', () => {
+    const picks: Record<string, string> = { strength_a: 'prone_y_raise', strength_b: 'single_leg_bridge', strength_c: 'kickstand_rdl' };
+    for (const [id, ex] of Object.entries(picks)) {
+      const main = SESSION_MAP[id].blocks.find((b) => b.kind === 'main')!;
+      expect(main.items.filter((i) => i.note?.startsWith('Stability pick'))).toHaveLength(1);
+      expect(main.items.some((i) => i.exerciseId === ex)).toBe(true);
+    }
+  });
 });
+
