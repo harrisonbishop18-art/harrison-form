@@ -15,7 +15,7 @@ const STATE_LABEL: Record<string, string> = { done: 'Done', skipped: 'Skipped', 
 export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
   const data = useData();
   const mins = sessionMinutes(sessionForDay(data, d.session, d.date));
-  const extra = isRehabDay(data, d.date) ? 'knee rehab' : 'abs';
+  const extra = d.session.blocks.some((b) => b.kind === 'rehab') ? (isRehabDay(data, d.date) ? ' · knee rehab' : ' · abs') : '';
   return (
     <button className={`day-row state-${d.state}`} onClick={onOpen}>
       <div className="day-date">
@@ -25,7 +25,7 @@ export function DayRow({ d, onOpen }: { d: ResolvedDay; onOpen: () => void }) {
       <div className="grow">
         <b>{d.session.name.split(' — ')[0]}{d.session.name.includes(' — ') && <em> {d.session.name.split(' — ').slice(1).join(' — ')}</em>}</b>
         <div className="tiny muted">
-          {mins} min · {extra}
+          {mins} min{extra}
           {d.optional.length ? ` · optional: ${d.optional.map((o) => o.short).join(', ')}` : ''}
         </div>
       </div>
@@ -79,11 +79,11 @@ export function TrainScreen() {
       <Sheet open={about} onClose={() => setAbout(false)} title="How your programme works">
         <div className="prose">
           <p><b>3 strength sessions a week</b> (A → B → C), not 4. Each muscle is trained 2–3 times a week with enough hard sets to grow, while leaving time to recover — the sweet spot for adding muscle while staying lean.</p>
-          <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → accessories → knee rehab or abs (10 min, alternating days) → core → cooldown. About 45 minutes — main lifts are done in pairs to save time.</p>
+          <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → accessories → knee rehab or abs (10 min — they take turns each session). No stretching at the end: that has its own recovery day. About 40 minutes — main lifts are done in pairs to save time.</p>
           <p><b>Progression:</b> each lift has a rep range (e.g. 8–12). Add reps first; when every set hits the top of the range, FORM suggests a small weight increase. Two sessions below the range and it suggests a small step down. Any discomfort you flag blocks increases.</p>
           <p><b>Shoulders:</b> neutral grips, low-incline and machine pressing, supported rows, and no behind-the-neck or heavy overhead work. Every exercise can be swapped.</p>
-          <p><b>Knee:</b> lower-body work is hip-focused (hip thrusts, Romanian deadlifts, back extensions). Squats, lunges and leg press stay off the plan until your physio clears them; the rehab block is for your prescribed programme.</p>
-          <p><b>Cardio:</b> one interval bike session, one steady session and walks. Optional Pilates every 1–2 weeks and a weekly stretch.</p>
+          <p><b>Knee:</b> lower-body work is hip-focused (hip thrusts, Romanian deadlifts, back extensions). Your weekly legs + physio day adds balance work, step-ups and a rotating main lift (leg press → leg curls → lunges); those need your physio’s OK. The rehab block is for your prescribed programme.</p>
+          <p><b>Cardio:</b> one interval bike session, one steady session and walks. Optional Pilates every 1–2 weeks. Sunday is a recovery day: stretching and gentle yoga.</p>
           <p><b>Missed a session?</b> Nothing is pushed back. The A/B/C rotation simply continues from where you left off, and FORM suggests a catch-up day if one fits without stacking two lifting days.</p>
         </div>
       </Sheet>

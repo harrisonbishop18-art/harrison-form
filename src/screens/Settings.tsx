@@ -11,7 +11,7 @@ import type { RehabExercise } from '../lib/types';
 import { resolveTargets, proteinPerKg } from '../lib/nutrition';
 import { downloadBackup, parseBackup, restoreBackup } from '../lib/backup';
 import { callAi } from '../lib/ai';
-import { addDays, daysBetween, prettyDate, toISODate, uid } from '../lib/dates';
+import { daysBetween, prettyDate, toISODate, uid } from '../lib/dates';
 
 function TextRow({ label, value, onChange, placeholder, multiline }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; multiline?: boolean }) {
   return (
@@ -103,12 +103,12 @@ function RehabSchedule() {
   return (
     <div className="card stack">
       <div className="eyebrow">How often</div>
-      <Segmented value={s.rehabPattern ?? 'alternate'} onChange={(v) => update((d) => { d.settings.rehabPattern = v; })} options={[{ value: 'alternate', label: 'Every 2nd day + abs' }, { value: 'daily', label: 'Every day' }]} />
+      <Segmented value={s.rehabPattern ?? 'alternate'} onChange={(v) => update((d) => { d.settings.rehabPattern = v; })} options={[{ value: 'alternate', label: 'Rehab / abs, alternating' }, { value: 'daily', label: 'Rehab every session' }]} />
       {(s.rehabPattern ?? 'alternate') === 'alternate' && (
         <>
-          <p className="small">Today is <b>{rehabToday ? 'a knee rehab day' : 'an abs day'}</b>. The 10-minute slot alternates: knee rehab one day, abs the next — inside your strength session, or as a short add-on on other days.</p>
-          <button className="btn secondary" onClick={() => update((d) => { d.settings.rehabAnchor = rehabToday ? addDays(today, 1) : today; })}>
-            Make today {rehabToday ? 'an abs day' : 'a knee rehab day'}
+          <p className="small">Each weight session ends with a 10-minute block that alternates: knee rehab one session, abs the next. Your next weight session ends with <b>{rehabToday ? 'knee rehab' : 'abs'}</b>. Stretching lives on your recovery day.</p>
+          <button className="btn secondary" onClick={() => update((d) => { d.settings.rehabFlip = !d.settings.rehabFlip; })}>
+            Make the next one {rehabToday ? 'abs' : 'knee rehab'}
           </button>
         </>
       )}

@@ -50,7 +50,7 @@ try {
   await step('Strength session: blocks appear in the required order', async () => {
     await go(`session/strength_a/${date}`);
     const titles = await page.locator('.block-head h2').allTextContents();
-    const want = ['Warm-up', 'Shoulder preparation', 'Main workout', 'Accessories', 'Knee rehab', 'Core', 'Cooldown'];
+    const want = ['Warm-up', 'Shoulder preparation', 'Main workout', 'Accessories', 'Knee rehab'];
     assert.deepEqual(titles.map((t) => t.toLowerCase()), want.map((t) => t.toLowerCase()));
   });
 
@@ -178,15 +178,22 @@ try {
     await page.getByText(/5:00\/km/).first().waitFor();
   });
 
-  await step('Abs day: the rehab slot becomes a 10-minute abs block', async () => {
+  await step('Abs session: the rehab slot becomes a 10-minute abs block, no stretching', async () => {
     await go('settings/rehab');
-    await page.getByRole('button', { name: 'Make today an abs day' }).click();
+    await page.getByRole('button', { name: 'Make the next one abs' }).click();
     await go(`session/strength_c/${date}`);
     const titles = (await page.locator('.block-head h2').allTextContents()).map((t) => t.toLowerCase());
-    assert.deepEqual(titles, ['warm-up', 'shoulder preparation', 'main workout', 'accessories', 'abs', 'cooldown']);
+    assert.deepEqual(titles, ['warm-up', 'shoulder preparation', 'main workout', 'accessories', 'abs']);
     await page.getByText('Reverse crunch').first().waitFor();
     await go('settings/rehab');
-    await page.getByRole('button', { name: 'Make today a knee rehab day' }).click();
+    await page.getByRole('button', { name: 'Make the next one knee rehab' }).click();
+  });
+
+  await step('Recovery day is stretching + yoga', async () => {
+    await go(`session/mobility/${date}`);
+    const titles = (await page.locator('.block-head h2').allTextContents()).map((t) => t.toLowerCase());
+    assert.deepEqual(titles, ['stretching', 'yoga']);
+    await page.getByText('Downward dog').first().waitFor();
   });
 
   await step('Rehab protocol editor replaces the placeholder', async () => {

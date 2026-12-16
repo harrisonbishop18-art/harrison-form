@@ -1,19 +1,27 @@
 import type { AppData, ISODate, SessionBlock, SessionTemplate } from './types';
-import { daysBetween, toISODate } from './dates';
-import { ABS_BLOCK, LEGS_ROTATION, SESSION_MAP } from '../data/programme';
+import { addDays, parseISODate, toISODate } from './dates';
+import { ABS_BLOCK, LEGS_ROTATION, STRENGTH_ROTATION, WEEK_PLAN } from '../data/programme';
 
 /**
- * Knee rehab every second day, a 10-minute abs block on the days in between.
- * Days alternate by calendar from an anchor date (a rehab day), so missing a day doesn't shift the pattern.
+ * The 10-minute slot at the end of each weight session (A/B/C) alternates: knee rehab one session, abs the next.
+ * Counts the weight sessions done before `date`, plus planned ones still ahead (so the week view lines up).
+ * `rehabFlip` swaps which one comes next.
  */
 export function isRehabDay(data: AppData, date: ISODate = toISODate()): boolean {
   const s = data.settings;
   if (s.rehabPattern === 'daily') return true;
-  const anchor = s.rehabAnchor ?? toISODate(new Date(data.createdAt));
-  return Math.abs(daysBetween(anchor, date)) % 2 === 0;
+  const doneDates = new Set(data.workouts.filter((w) => w.status === 'done' && STRENGTH_ROTATION.includes(w.sessionId)).map((w) => w.date));
+  let n = [...doneDates].filter((d) => d < date).length;
+  const today = toISODate();
+  for (let d = today; d < date; d = addDays(d, 1)) {
+    const plan = WEEK_PLAN.find((p) => p.weekday === parseISODate(d).getDay());
+    const day = data.days[d];
+    const swappedAway = !!day?.swapTo && !STRENGTH_ROTATION.includes(day.swapTo);
+    if (plan?.primary === 'strength' && !doneDates.has(d) && !day?.skipped?.length && !swappedAway) n++;
+  }
+  return (n % 2 === 0) !== !!s.rehabFlip;
 }
 
-/** The session as it should be done on that date: on abs days the knee-rehab slot becomes abs (and the short core block is dropped, since abs covers it). */
 /** Legs day: the main lift rotates each session (leg press → leg curls → lunges), by how many legs sessions came before. */
 export function legsForDay(data: AppData, s: SessionTemplate, date: ISODate): SessionTemplate {
   if (s.id !== 'legs') return s;
@@ -35,10 +43,7 @@ export function sessionForDay(data: AppData, s0: SessionTemplate, date: ISODate)
   return { ...s, blocks, focus: s.focus.replace(/ \+ knee rehab$/, ' + abs') };
 }
 
-/** For days whose main session has no rehab slot (bike, walk, Pilates): the 10-minute add-on to do. */
-export function addOnForDay(data: AppData, s: SessionTemplate, date: ISODate): SessionTemplate | null {
-  if (s.blocks.some((b) => b.kind === 'rehab')) return null;
-  // Legs day already includes your physio balance work; on abs days, add abs.
-  if (s.id === 'legs') return isRehabDay(data, date) ? null : SESSION_MAP['abs_day'];
-  return SESSION_MAP[isRehabDay(data, date) ? 'knee_rehab_day' : 'abs_day'];
+/** No separate add-on sessions any more: knee rehab / abs only happen at the end of weight sessions. */
+export function addOnForDay(_data: AppData, _s: SessionTemplate, _date: ISODate): SessionTemplate | null {
+  return null;
 }

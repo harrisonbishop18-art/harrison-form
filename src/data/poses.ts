@@ -364,6 +364,52 @@ export const POSES: Record<string, Pose> = {
     ],
   },
   stand: { frames: [STAND, STAND] },
+  down_dog: {
+    props: floorMat,
+    caption: 'Hips high, long spine, heels reaching down',
+    frames: [
+      { h: [126, 104], n: [118, 96], m: [99, 81], p: [80, 66], k: [70, 95], a: [60, 122], t: [69, 126], e: [124, 111], w: [130, 126] },
+      { h: [127, 106], n: [119, 98], m: [100, 82], p: [81, 66], k: [71, 96], a: [61, 125], t: [70, 127], e: [125, 112], w: [130, 126] },
+    ],
+  },
+  sphinx: {
+    props: floorMat,
+    caption: 'Forearms down, chest lifts, hips stay on the floor',
+    frames: [
+      { h: [130, 96], n: [120, 106], m: [104, 116], p: [86, 120], k: [62, 123], a: [38, 124], t: [32, 120], e: [118, 125], w: [138, 126] },
+      { h: [131, 90], n: [120, 101], m: [104, 113], p: [86, 120], k: [62, 123], a: [38, 124], t: [32, 120], e: [118, 125], w: [138, 126] },
+    ],
+  },
+  thread_needle: {
+    props: floorMat,
+    caption: 'Slide one arm under, rest the shoulder down',
+    frames: [
+      { h: [127, 93], n: [118, 90], m: [98, 89], p: [78, 90], k: [78, 124], a: [56, 126], t: [52, 121], e: [118, 108], w: [118, 126] },
+      { h: [122, 120], n: [112, 112], m: [96, 99], p: [78, 90], k: [78, 124], a: [56, 126], t: [52, 121], e: [98, 120], w: [80, 125] },
+    ],
+  },
+  tree_pose: {
+    caption: 'Foot on calf or ankle — never on the knee',
+    frames: [
+      F({ k: [98, 104], a: [98, 125], t: [94, 126], k2: [116, 98], a2: [103, 108], t2: [100, 111], e: [88, 70], w: [100, 62], e2: [112, 70], w2: [100, 62] }),
+      F({ k: [98, 104], a: [98, 125], t: [94, 126], k2: [116, 98], a2: [103, 108], t2: [100, 111], e: [82, 24], w: [97, 6], e2: [118, 24], w2: [103, 6] }),
+    ],
+  },
+  forward_fold: {
+    caption: 'Soft knees, let your head and arms hang',
+    frames: [
+      S({}),
+      { h: [82, 108], n: [88, 99], p: [106, 80], k: [103, 103], a: [100, 125], t: [108, 126], e: [88, 112], w: [90, 123] },
+    ],
+  },
+  legs_up_wall: {
+    props: floorMat + '<line x1="126" y1="40" x2="126" y2="128" class="prop-thick"/>',
+    caption: 'Hips close to the wall, legs resting up it',
+    frames: [
+      { h: [58, 118], n: [70, 121], m: [92, 122], p: [114, 122], k: [118, 96], a: [120, 70], t: [114, 64], e: [80, 125], w: [92, 126] },
+      { h: [58, 118], n: [70, 121], m: [92, 121], p: [114, 122], k: [118, 96], a: [120, 70], t: [114, 64], e: [80, 125], w: [92, 126] },
+    ],
+  },
   single_leg_balance: {
     caption: 'Stand tall on one leg, hand near a support',
     frames: [

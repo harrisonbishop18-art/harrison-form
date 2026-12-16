@@ -51,12 +51,12 @@ const kneeRehab = (): SessionBlock => ({
   note: 'Complete your prescribed knee rehabilitation programme.',
 });
 
-/** Abs day: replaces the knee-rehab slot every second day. Floor only, no knee loading. */
+/** Abs: replaces the knee-rehab slot every other weight session. Floor only, no knee loading. */
 export const ABS_BLOCK: SessionBlock = {
   kind: 'core',
   title: 'Abs',
   minutes: 10,
-  note: 'Knee rehab is every second day — today is abs. Slow reps, breathe out on the effort.',
+  note: 'Abs this session, knee rehab next session. Slow reps, breathe out on the effort.',
   items: [
     p('reverse_crunch', 3, 15, { repMin: 10, repMax: 15 }),
     p('crunch', 2, 20, { repMin: 12, repMax: 15 }),
@@ -111,18 +111,6 @@ export const SESSIONS: SessionTemplate[] = [
         ],
       },
       kneeRehab(),
-      {
-        kind: 'core',
-        title: 'Core',
-        minutes: 3,
-        items: [p('dead_bug', 2, 15, { repMin: 8, repMax: 8, perSide: true })],
-      },
-      {
-        kind: 'cooldown',
-        title: 'Cooldown',
-        minutes: 3,
-        items: [p('open_book', 1, 0, { repMin: 6, repMax: 6, perSide: true }), p('hamstring_strap', 1, 0, { seconds: 30, perSide: true })],
-      },
     ],
   },
   {
@@ -167,18 +155,6 @@ export const SESSIONS: SessionTemplate[] = [
         ],
       },
       kneeRehab(),
-      {
-        kind: 'core',
-        title: 'Core',
-        minutes: 3,
-        items: [p('pallof_press', 2, 15, { repMin: 10, repMax: 10, perSide: true })],
-      },
-      {
-        kind: 'cooldown',
-        title: 'Cooldown',
-        minutes: 3,
-        items: [p('figure_four', 1, 0, { seconds: 30, perSide: true }), p('standing_hip_flexor', 1, 0, { seconds: 30, perSide: true })],
-      },
     ],
   },
   {
@@ -223,18 +199,6 @@ export const SESSIONS: SessionTemplate[] = [
         ],
       },
       kneeRehab(),
-      {
-        kind: 'core',
-        title: 'Core',
-        minutes: 3,
-        items: [p('side_plank', 2, 10, { seconds: 30, perSide: true })],
-      },
-      {
-        kind: 'cooldown',
-        title: 'Cooldown',
-        minutes: 3,
-        items: [p('calf_stretch', 1, 0, { seconds: 30, perSide: true }), p('doorway_pec', 1, 0, { seconds: 30, perSide: true })],
-      },
     ],
   },
   {
@@ -306,21 +270,20 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'mobility',
-    name: 'Stretch & mobility — Hips, back + shoulders',
-    short: 'Stretch',
+    name: 'Recovery — Stretch + yoga',
+    short: 'Recovery',
     type: 'mobility',
-    minutes: 30,
-    focus: 'Mobility, shoulders, hips + knee rehab',
-    why: 'A weekly reset for the hips, upper back and shoulders, with your knee rehab.',
+    minutes: 25,
+    focus: 'Stretching + gentle yoga',
+    why: 'Your recovery day: all the stretching lives here now, plus some gentle, knee-friendly yoga. Nothing kneels deep or loads the bent knee.',
     blocks: [
       {
         kind: 'mobility',
         title: 'Stretching',
-        minutes: 20,
+        minutes: 12,
         items: [
           p('cat_cow', 1, 0, { repMin: 8, repMax: 8 }),
           p('open_book', 1, 0, { repMin: 8, repMax: 8, perSide: true }),
-          p('band_external_rotation', 1, 0, { repMin: 12, repMax: 12, perSide: true }),
           p('standing_hip_flexor', 2, 0, { seconds: 30, perSide: true }),
           p('hamstring_strap', 2, 0, { seconds: 30, perSide: true }),
           p('figure_four', 2, 0, { seconds: 30, perSide: true }),
@@ -328,7 +291,21 @@ export const SESSIONS: SessionTemplate[] = [
           p('doorway_pec', 1, 0, { seconds: 30, perSide: true }),
         ],
       },
-      kneeRehab(),
+      {
+        kind: 'mobility',
+        title: 'Yoga',
+        minutes: 12,
+        note: 'Slow breathing through the nose. Ease into each pose — no forcing.',
+        items: [
+          p('downward_dog', 3, 10, { seconds: 30 }),
+          p('sphinx', 2, 10, { seconds: 30 }),
+          p('thread_needle', 1, 0, { seconds: 30, perSide: true }),
+          p('tree_pose', 2, 0, { seconds: 30, perSide: true }),
+          p('forward_fold', 2, 10, { seconds: 30 }),
+          p('pilates_spine_twist', 1, 0, { repMin: 6, repMax: 6, perSide: true }),
+          p('legs_up_wall', 1, 0, { seconds: 120 }),
+        ],
+      },
     ],
   },
   {
@@ -381,7 +358,7 @@ export const SESSIONS: SessionTemplate[] = [
     type: 'mobility',
     minutes: 10,
     focus: 'Your prescribed knee rehab',
-    why: 'Knee rehab every second day, as you chose. Abs on the days in between.',
+    why: 'Your prescribed knee rehab on its own.',
     blocks: [kneeRehab()],
   },
   {
@@ -407,7 +384,7 @@ export const WEEK_PLAN: PlanDay[] = [
   { weekday: 4, primary: 'walk', label: 'Walk', optional: ['mobility'] },
   { weekday: 5, primary: 'strength', label: 'Strength' },
   { weekday: 6, primary: 'legs', label: 'Legs + physio', optional: ['bike_steady', 'pilates'] },
-  { weekday: 0, primary: 'mobility', label: 'Stretch + check-in' },
+  { weekday: 0, primary: 'mobility', label: 'Recovery: stretch + yoga' },
 ];
 
 // ---- Time estimates ----

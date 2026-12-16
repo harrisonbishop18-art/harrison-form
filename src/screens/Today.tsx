@@ -41,7 +41,7 @@ export function TodayScreen() {
   const rehabToday = isRehabDay(data, today);
   const addOn = addOnForDay(data, session, today);
   const addOnDone = addOn ? workoutFor(data, today, addOn.id)?.status === 'done' : false;
-  const hasSlot = !addOn;
+  const hasSlot = session.blocks.some((b) => b.kind === 'rehab');
 
   const setSwap = (id: string | null) =>
     update((d) => {
@@ -135,7 +135,7 @@ export function TodayScreen() {
           <Icon name={rehabToday ? 'knee' : 'spark'} />
           <div className="grow">
             <b>{addOnDone ? <>{addOn.short} done <Icon name="check" size={14} /></> : `Also today: ${addOn.name.replace(' — ', ' · ')}`}</b>
-            <div className="tiny muted">{rehabToday ? 'Knee rehab every second day — abs tomorrow.' : 'Abs today — knee rehab tomorrow.'}</div>
+            <div className="tiny muted">{rehabToday ? 'Knee rehab this time — abs next weight session.' : 'Abs this time — knee rehab next weight session.'}</div>
           </div>
           <Icon name="chevron" size={16} />
         </button>

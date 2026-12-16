@@ -23,7 +23,7 @@ describe('programme integrity', () => {
   });
 
   it('strength sessions follow the required order and include a 10-minute knee rehab block', () => {
-    const order = ['warmup', 'shoulder', 'main', 'accessory', 'rehab', 'core', 'cooldown'];
+    const order = ['warmup', 'shoulder', 'main', 'accessory', 'rehab'];
     for (const id of ['strength_a', 'strength_b', 'strength_c']) {
       const kinds = SESSION_MAP[id].blocks.map((b) => b.kind);
       expect(kinds).toEqual(order);
@@ -316,40 +316,47 @@ describe('training volume and deloads', () => {
 });
 
 describe('session length', () => {
-  it('strength sessions take about 45 minutes and keep the 10-minute rehab block', () => {
+  it('strength sessions take about 40 minutes, keep the 10-minute rehab block and have no stretching', () => {
     for (const s of SESSIONS.filter((x) => STRENGTH_ROTATION.includes(x.id))) {
       const min = sessionSeconds(s) / 60;
-      expect(min).toBeGreaterThanOrEqual(42);
-      expect(min).toBeLessThanOrEqual(47);
+      expect(min).toBeGreaterThanOrEqual(38);
+      expect(min).toBeLessThanOrEqual(46);
+      expect(s.blocks.some((b) => b.kind === 'cooldown' || b.kind === 'mobility')).toBe(false);
       expect(s.blocks.find((b) => b.kind === 'rehab')!.minutes).toBe(10);
     }
   });
 });
 
-describe('knee rehab every second day, abs between', () => {
-  it('alternates by calendar day and swaps the rehab slot for abs', async () => {
+describe('weight sessions end with knee rehab and abs in turn', () => {
+  it('alternates by weight session, not by day, and stretching is its own recovery day', async () => {
     const { isRehabDay, sessionForDay, addOnForDay } = await import('../src/lib/rehabDays');
     const d = defaultData();
-    d.settings.rehabAnchor = '2026-12-14';
-    expect(isRehabDay(d, '2026-12-14')).toBe(true);
-    expect(isRehabDay(d, '2026-12-15')).toBe(false);
-    expect(isRehabDay(d, '2026-12-16')).toBe(true);
     const a = SESSION_MAP.strength_a;
-    expect(sessionForDay(d, a, '2026-12-14')).toBe(a);
-    const absDay = sessionForDay(d, a, '2026-12-15');
-    expect(absDay.blocks.map((b) => b.kind)).toEqual(['warmup', 'shoulder', 'main', 'accessory', 'core', 'cooldown']);
-    expect(absDay.blocks.find((b) => b.title === 'Abs')).toBeTruthy();
-    const mins = sessionSeconds(absDay) / 60;
-    expect(mins).toBeGreaterThan(40);
-    expect(mins).toBeLessThan(47);
-    // Non-strength days get a 10-minute add-on.
-    expect(addOnForDay(d, SESSION_MAP.bike_intervals, '2026-12-15')?.id).toBe('abs_day');
-    expect(addOnForDay(d, SESSION_MAP.walk, '2026-12-16')?.id).toBe('knee_rehab_day');
-    expect(addOnForDay(d, a, '2026-12-15')).toBeNull();
-    expect(Math.round(sessionSeconds(SESSION_MAP.abs_day) / 60)).toBeGreaterThanOrEqual(9);
-    expect(Math.round(sessionSeconds(SESSION_MAP.abs_day) / 60)).toBeLessThanOrEqual(11);
+    const past = (n: number) => addDays(toISODate(), -n);
+    expect(isRehabDay(d, past(10))).toBe(true);
+    d.workouts.push(wk(past(9), 'strength_a', []));
+    expect(isRehabDay(d, past(8))).toBe(false); // next weight session after one done → abs
+    d.workouts.push(wk(past(7), 'bike_intervals', [])); // cardio doesn't count
+    expect(isRehabDay(d, past(6))).toBe(false);
+    d.workouts.push(wk(past(6), 'strength_b', []));
+    expect(isRehabDay(d, past(5))).toBe(true);
+    const absS = sessionForDay(d, a, past(8));
+    expect(absS.blocks.map((b) => b.kind)).toEqual(['warmup', 'shoulder', 'main', 'accessory', 'core']);
+    expect(absS.blocks.find((b) => b.title === 'Abs')!.minutes).toBe(10);
+    expect(sessionForDay(d, a, past(5)).blocks.at(-1)!.kind).toBe('rehab');
+    // Flip swaps which comes next.
+    d.settings.rehabFlip = true;
+    expect(isRehabDay(d, past(5))).toBe(false);
+    d.settings.rehabFlip = false;
+    // No add-ons on other days any more.
+    expect(addOnForDay(d, SESSION_MAP.bike_intervals, past(5))).toBeNull();
+    // Recovery day: stretching + yoga, no rehab, on Sunday.
+    const rec = SESSION_MAP.mobility;
+    expect(rec.blocks.map((b) => b.title)).toEqual(['Stretching', 'Yoga']);
+    expect(WEEK_PLAN.find((p) => p.weekday === 0)!.primary).toBe('mobility');
+    for (const b of rec.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).kneeGate).toBeFalsy();
     d.settings.rehabPattern = 'daily';
-    expect(isRehabDay(d, '2026-12-15')).toBe(true);
+    expect(isRehabDay(d, past(8))).toBe(true);
   });
 
   it('starts lighter after weeks off a lift', async () => {

@@ -306,12 +306,14 @@ export interface Settings {
   /** Encrypted cloud backup passphrase (kept on this phone so daily backups run automatically). */
   cloudKey?: string;
   cloudBackupAt?: ISOTime;
-  /** 'alternate': knee rehab every second day, abs on the others (default). 'daily': rehab every day. */
+  /** 'alternate': weight sessions end with knee rehab and abs in turn (default). 'daily': knee rehab every weight session. */
   rehabPattern?: 'alternate' | 'daily';
   /** Display/input unit for all weights. Data is always stored in kg. */
   weightUnit?: 'kg' | 'lb';
   /** A rehab day; days alternate from here. */
   rehabAnchor?: ISODate;
+  /** Swap which of knee rehab / abs comes at the end of the next weight session. */
+  rehabFlip?: boolean;
   restTimer: boolean;
   /** How the rest timer alerts: lock-screen countdown (pauses music) or in-app beeps over music. */
   restAlert?: 'lock' | 'beeps';
