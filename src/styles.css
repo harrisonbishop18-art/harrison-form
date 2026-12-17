@@ -748,3 +748,17 @@ button { touch-action: manipulation; }
 .howto code, .card code { font-size: 12px; background: var(--card-2); padding: 1px 5px; }
 .passphrase { display: block; padding: 12px; font-size: 15px; text-align: center; letter-spacing: .02em; word-break: break-all; user-select: all; -webkit-user-select: all; }
 .quick-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+/* One-tap kg ⇄ lb switch where weights are typed */
+.unit-toggle {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--accent, currentColor);
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 7px;
+  min-height: 24px;
+  cursor: pointer;
+}

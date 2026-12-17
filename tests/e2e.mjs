@@ -280,6 +280,23 @@ try {
     await page.getByRole('tab', { name: 'Kilograms (kg)' }).click();
   });
 
+  await step('One-tap kg ⇄ lb switch in the workout and the weigh-in', async () => {
+    await go(`session/strength_b/${date}`);
+    const card = page.locator('[data-exercise="machine_chest_press"]');
+    await card.getByRole('button', { name: /Tap to switch to lb/ }).click();
+    assert.equal((await data()).settings.weightUnit, 'lb');
+    assert.equal(await card.getByLabel('Set 1 weight').inputValue(), '100'); // the 45.36 kg set from before, shown in lb
+    await card.getByRole('button', { name: /Tap to switch to kg/ }).click();
+    assert.equal((await data()).settings.weightUnit, 'kg');
+    await go('progress');
+    await page.getByRole('button', { name: /weigh-in/i }).first().click();
+    await page.getByPlaceholder(/\d/).first().fill('80');
+    await page.getByRole('button', { name: /Tap to switch to lb/ }).click();
+    assert.equal(await page.getByPlaceholder(/\d/).first().inputValue(), '176.4');
+    await page.getByRole('button', { name: /Tap to switch to kg/ }).click();
+    assert.equal(await page.getByPlaceholder(/\d/).first().inputValue(), '80');
+  });
+
   await step('Backup export produces a valid FORM file', async () => {
     await go('settings');
     await page.evaluate(() => { delete navigator.canShare; delete navigator.share; });

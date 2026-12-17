@@ -1,4 +1,4 @@
-import { fmtDelta, fromUnit, toUnit, unit } from '../lib/units';
+import { fmtDelta, fromUnit, toggleUnit, toUnit, unit } from '../lib/units';
 import { HealthImportButton } from '../components/HealthImport';
 import { MUSCLE_ORDER, SET_BAND, weeklySets } from '../lib/volume';
 import { useEffect, useState } from 'react';
@@ -180,7 +180,7 @@ function WeighInSheet({ open, onClose }: { open: boolean; onClose: () => void })
     <Sheet open={open} onClose={onClose} title="Log weigh-in">
       <div className="stack">
         <div className="grid2">
-          <label className="numfield"><span>Weight ({unit()})</span><input type="number" inputMode="decimal" step="0.1" placeholder={String(toUnit(data.profile.weightKg))} value={kg} onChange={(e) => setKg(e.target.value)} /></label>
+          <label className="numfield"><span>Weight (<button type="button" className="unit-toggle" onClick={(e) => { e.preventDefault(); const was = unit(); const n = Number(kg); toggleUnit(); if (n) setKg(String(Math.round(toUnit(fromUnit(n, was)) * 10) / 10)); }} aria-label={`Weight in ${unit()}. Tap to switch to ${unit() === 'kg' ? 'lb' : 'kg'}`}>{unit()} ⇄</button>)</span><input type="number" inputMode="decimal" step="0.1" placeholder={String(toUnit(data.profile.weightKg))} value={kg} onChange={(e) => setKg(e.target.value)} /></label>
           <label className="numfield"><span>Date</span><input type="date" value={date} max={toISODate()} onChange={(e) => setDate(e.target.value)} /></label>
         </div>
         <button className="btn primary" onClick={() => {

@@ -1,4 +1,4 @@
-import { getState } from './store';
+import { getState, update } from './store';
 
 /**
  * Weight units. Everything is stored in kg (so history, backups and the coach stay consistent);
@@ -59,4 +59,13 @@ export function snapKg(kg: number, stepKg: number, u: WeightUnit = unit()): numb
 /** The progression step expressed in the user's unit, e.g. "2 kg" / "5 lb". */
 export function fmtStep(stepKg: number, u: WeightUnit = unit()): string {
   return u === 'lb' ? `${lbStep(stepKg)} lb` : `${stepKg} kg`;
+}
+
+/** Switch kg ⇄ lb everywhere (stored data stays in kg). Returns the new unit. */
+export function toggleUnit(): WeightUnit {
+  const next: WeightUnit = unit() === 'lb' ? 'kg' : 'lb';
+  update((d) => {
+    d.settings.weightUnit = next;
+  });
+  return next;
 }

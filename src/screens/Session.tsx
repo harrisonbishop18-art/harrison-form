@@ -11,7 +11,7 @@ import { itemKey, newWorkout, slotExercise, suggestionFor, workoutFor } from '..
 import { prettyDate, relativeDay, toISODate, uid } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { startRestSound, stopRestSound } from '../lib/restAudio';
-import { fmtW, fromUnit, toUnit, unit } from '../lib/units';
+import { fmtW, fromUnit, toggleUnit, toUnit, unit } from '../lib/units';
 import { gateLabel, kneeLocked } from '../lib/knee';
 import { deloadSession, isDeloadWeek } from '../lib/deload';
 import { sessionForDay } from '../lib/rehabDays';
@@ -391,7 +391,11 @@ function ExerciseCard({ rx, itemKey: key, data, workout, mutate, startRest, comp
         <div className="sets">
           <div className="set-row set-head">
             <span>Set</span>
-            {ex.tracking === 'weight_reps' && <span>{unit()}</span>}
+            {ex.tracking === 'weight_reps' && (
+              <button type="button" className="unit-toggle" onClick={() => toast(`Weights now in ${toggleUnit()}`)} aria-label={`Weights in ${unit()}. Tap to switch to ${unit() === 'kg' ? 'lb' : 'kg'}`}>
+                {unit()} ⇄
+              </button>
+            )}
             {ex.tracking === 'time' ? <span>sec</span> : <span>reps</span>}
             <span />
           </div>
