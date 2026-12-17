@@ -102,12 +102,10 @@ export const SESSIONS: SessionTemplate[] = [
       },
       {
         kind: 'accessory',
-        title: 'Accessories',
-        minutes: 7,
-        note: 'Alternate between these two to save time.',
+        title: 'Accessory',
+        minutes: 4,
         items: [
           p('cable_lateral_raise', 2, 0, { repMin: 12, repMax: 15, perSide: true, startKg: 5 }),
-          p('incline_db_curl', 2, 20, { repMin: 10, repMax: 12, startKg: 8 }),
         ],
       },
       kneeRehab(),
@@ -146,11 +144,9 @@ export const SESSIONS: SessionTemplate[] = [
       },
       {
         kind: 'accessory',
-        title: 'Accessories',
-        minutes: 7,
-        note: 'Alternate between these two to save time.',
+        title: 'Accessory',
+        minutes: 4,
         items: [
-          p('face_pull', 2, 30, { repMin: 12, repMax: 15, startKg: 15 }),
           p('hammer_curl', 2, 30, { repMin: 10, repMax: 12, startKg: 10 }),
         ],
       },
@@ -190,12 +186,10 @@ export const SESSIONS: SessionTemplate[] = [
       },
       {
         kind: 'accessory',
-        title: 'Accessories',
-        minutes: 7,
-        note: 'Alternate between these two to save time.',
+        title: 'Accessory',
+        minutes: 4,
         items: [
           p('rear_delt_fly', 2, 20, { repMin: 12, repMax: 15, startKg: 15 }),
-          p('rope_pushdown', 2, 20, { repMin: 10, repMax: 12, startKg: 15 }),
         ],
       },
       kneeRehab(),

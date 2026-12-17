@@ -316,11 +316,11 @@ describe('training volume and deloads', () => {
 });
 
 describe('session length', () => {
-  it('strength sessions take about 40 minutes, keep the 10-minute rehab block and have no stretching', () => {
+  it('strength sessions take under 42 minutes, keep the 10-minute rehab block and have no stretching', () => {
     for (const s of SESSIONS.filter((x) => STRENGTH_ROTATION.includes(x.id))) {
       const min = sessionSeconds(s) / 60;
-      expect(min).toBeGreaterThanOrEqual(38);
-      expect(min).toBeLessThanOrEqual(46);
+      expect(min).toBeGreaterThanOrEqual(35);
+      expect(min).toBeLessThanOrEqual(42);
       expect(s.blocks.some((b) => b.kind === 'cooldown' || b.kind === 'mobility')).toBe(false);
       expect(s.blocks.find((b) => b.kind === 'rehab')!.minutes).toBe(10);
     }

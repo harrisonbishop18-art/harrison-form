@@ -50,7 +50,7 @@ try {
   await step('Strength session: blocks appear in the required order', async () => {
     await go(`session/strength_a/${date}`);
     const titles = await page.locator('.block-head h2').allTextContents();
-    const want = ['Warm-up', 'Shoulder preparation', 'Main workout', 'Accessories', 'Knee rehab'];
+    const want = ['Warm-up', 'Shoulder preparation', 'Main workout', 'Accessory', 'Knee rehab'];
     assert.deepEqual(titles.map((t) => t.toLowerCase()), want.map((t) => t.toLowerCase()));
   });
 
@@ -183,7 +183,7 @@ try {
     await page.getByRole('button', { name: 'Make the next one abs' }).click();
     await go(`session/strength_c/${date}`);
     const titles = (await page.locator('.block-head h2').allTextContents()).map((t) => t.toLowerCase());
-    assert.deepEqual(titles, ['warm-up', 'shoulder preparation', 'main workout', 'accessories', 'abs']);
+    assert.deepEqual(titles, ['warm-up', 'shoulder preparation', 'main workout', 'accessory', 'abs']);
     await page.getByText('Reverse crunch').first().waitFor();
     await go('settings/rehab');
     await page.getByRole('button', { name: 'Make the next one knee rehab' }).click();
