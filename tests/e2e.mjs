@@ -207,7 +207,15 @@ try {
     assert.equal(await page.getByText('Complete your prescribed knee rehabilitation programme.').count(), 0);
   });
 
-  await step('Rest timer shows on the lock screen and can be skipped', async () => {
+  await step('Rest timer: beeps over music by default; lock-screen mode shows the countdown and can be skipped', async () => {
+    await go(`session/strength_a/${date}`);
+    const first = await page.locator('button.set-check').evaluateAll((bs) => bs.findIndex((b, i) => b.getAttribute('aria-label') === 'Complete set 1' && !b.classList.contains('on') && bs[i + 1]?.getAttribute('aria-label') === 'Complete set 2'));
+    await page.locator('button.set-check').nth(first).click();
+    await page.locator('.rest-bar').waitFor();
+    assert.equal(await page.evaluate(() => navigator.mediaSession.metadata), null); // nothing takes over the music
+    await page.locator('.rest-bar').getByRole('button', { name: 'Skip' }).click();
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('form.v2')); d.settings.restAlert = 'lock'; d.settings.restAlertPicked = true; localStorage.setItem('form.v2', JSON.stringify(d)); });
+    await page.reload();
     await go(`session/strength_a/${date}`);
     // First set 1 of an exercise that has a set 2 (one-set exercises don't start a rest).
     const idx = await page.locator('button.set-check').evaluateAll((bs) => bs.findIndex((b, i) => b.getAttribute('aria-label') === 'Complete set 1' && !b.classList.contains('on') && bs[i + 1]?.getAttribute('aria-label') === 'Complete set 2'));
@@ -219,6 +227,8 @@ try {
     await page.locator('.rest-bar').getByRole('button', { name: 'Skip' }).click();
     assert.equal(await page.locator('.rest-bar').count(), 0);
     assert.equal(await page.evaluate(() => navigator.mediaSession.metadata), null);
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('form.v2')); delete d.settings.restAlert; localStorage.setItem('form.v2', JSON.stringify(d)); });
+    await page.reload();
   });
 
   await step('Weekly check-in saves a summary', async () => {

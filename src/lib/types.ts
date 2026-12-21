@@ -317,6 +317,8 @@ export interface Settings {
   restTimer: boolean;
   /** How the rest timer alerts: lock-screen countdown (pauses music) or in-app beeps over music. */
   restAlert?: 'lock' | 'beeps';
+  /** Set once the user has picked a rest alert since beeps-over-music became the default. */
+  restAlertPicked?: boolean;
   theme: 'system' | 'dark' | 'light';
   pilatesEvery: 1 | 2;
 }

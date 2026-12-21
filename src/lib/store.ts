@@ -50,6 +50,8 @@ function withRehabAnchor(s: AppData['settings']): AppData['settings'] {
   // Knee rehab alternates with abs from the first day this setting exists (today = rehab day).
   if (!s.rehabAnchor) s.rehabAnchor = toISODate();
   if (!s.rehabPattern) s.rehabPattern = 'alternate';
+  // Lock-screen mode pauses music; move everyone to beeps-over-music unless they pick lock screen again.
+  if (s.restAlert === 'lock' && !s.restAlertPicked) delete s.restAlert;
   return s;
 }
 

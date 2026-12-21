@@ -4,6 +4,9 @@ let ctx: AudioContext | null = null;
 /** Call from a user gesture (e.g. Start button) so iOS allows audio later. */
 export function unlockAudio() {
   try {
+    // Mix with Spotify/Apple Music instead of pausing it (iOS 17+).
+    const n = navigator as Navigator & { audioSession?: { type: string } };
+    if (n.audioSession) n.audioSession.type = 'ambient';
     ctx = ctx ?? new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     if (ctx.state === 'suspended') void ctx.resume();
   } catch {

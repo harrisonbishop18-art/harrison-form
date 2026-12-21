@@ -262,11 +262,11 @@ export function SettingsScreen({ focus }: { focus?: string }) {
           {data.settings.restTimer && (
             <label className="numfield">
               <span>Rest timer alert</span>
-              <Segmented value={data.settings.restAlert ?? 'lock'} onChange={(v) => update((d) => (d.settings.restAlert = v as 'lock' | 'beeps'))} options={[{ value: 'lock', label: 'Lock screen' }, { value: 'beeps', label: 'Beeps only' }]} />
+              <Segmented value={data.settings.restAlert ?? 'beeps'} onChange={(v) => update((d) => { d.settings.restAlert = v as 'lock' | 'beeps'; d.settings.restAlertPicked = true; })} options={[{ value: 'beeps', label: 'Beeps over music' }, { value: 'lock', label: 'Lock screen' }]} />
               <span className="tiny muted">
-                {(data.settings.restAlert ?? 'lock') === 'lock'
-                  ? 'Countdown shows on your lock screen and beeps at 3, 2, 1 even with the phone locked. It plays as audio, so it pauses Spotify or other music during rests.'
-                  : 'Beeps at 3, 2, 1 over your music. Only works with FORM open on screen.'}
+                {(data.settings.restAlert ?? 'beeps') === 'lock'
+                  ? 'Countdown shows on your lock screen and beeps at 3, 2, 1 even with the phone locked. iPhone treats it as audio, so it pauses Spotify or other music — a web app can’t avoid that.'
+                  : 'Beeps at 3, 2, 1 over your music — it keeps playing. Keep FORM open (the screen stays on during workouts). Turn the silent switch off to hear them.'}
               </span>
             </label>
           )}

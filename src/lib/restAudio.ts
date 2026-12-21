@@ -16,7 +16,7 @@
 import { getState } from './store';
 
 export type RestAlert = 'lock' | 'beeps';
-export const restAlert = (): RestAlert => getState().settings.restAlert ?? 'lock';
+export const restAlert = (): RestAlert => getState().settings.restAlert ?? 'beeps';
 
 const RATE = 8000;
 const SHORT = { f: 880, len: 0.16 };
