@@ -78,12 +78,12 @@ export function TrainScreen() {
 
       <Sheet open={about} onClose={() => setAbout(false)} title="How your programme works">
         <div className="prose">
-          <p><b>3 strength sessions a week</b> (A → B → C), not 4. Each muscle is trained 2–3 times a week with enough hard sets to grow, while leaving time to recover — the sweet spot for adding muscle while staying lean.</p>
+          <p><b>3 upper-body sessions a week</b> (A → B → C) plus one legs + physio day. Each upper muscle is trained 2–3 times a week with enough hard sets to grow, while leaving time to recover.</p>
           <p><b>Every session runs in the same order:</b> warm-up → shoulder prep → main lifts → one accessory → knee rehab or abs (10 min — they take turns each session). No stretching at the end: that has its own recovery day. About 40 minutes or a little under — main lifts are done in pairs to save time.</p>
-          <p><b>Stability pick:</b> one main slot in each session is a light, slow, Pilates-style move — strength through a full stretch: incline Y-raises (A), single-leg bridges (B), kickstand RDLs (C).</p>
+          <p><b>Stability pick:</b> one main slot in each session is a light, slow, Pilates-style move — strength through a full stretch: incline Y-raises (A), slow push-up-plus (B), face pulls (C).</p>
           <p><b>Progression:</b> each lift has a rep range (e.g. 8–12). Add reps first; when every set hits the top of the range, FORM suggests a small weight increase. Two sessions below the range and it suggests a small step down. Any discomfort you flag blocks increases.</p>
           <p><b>Shoulders:</b> neutral grips, low-incline and machine pressing, supported rows, and no behind-the-neck or heavy overhead work. Every exercise can be swapped.</p>
-          <p><b>Knee:</b> lower-body work is hip-focused (hip thrusts, Romanian deadlifts, bridges). Your weekly legs + physio day adds balance work, step-ups and a rotating main lift (leg press → leg curls → lunges); those need your physio’s OK. The rehab block is for your prescribed programme.</p>
+          <p><b>Knee:</b> legs are trained on their own day, not in the upper sessions. Your weekly legs + physio day has balance work, step-ups and a rotating main lift (leg press → leg curls → lunges); those need your physio’s OK. The rehab block is for your prescribed programme.</p>
           <p><b>Cardio:</b> one interval bike session, one steady session and walks. Optional Pilates every 1–2 weeks. Sunday is a recovery day: stretching and gentle yoga.</p>
           <p><b>Missed a session?</b> Nothing is pushed back. The A/B/C rotation simply continues from where you left off, and FORM suggests a catch-up day if one fits without stacking two lifting days.</p>
         </div>

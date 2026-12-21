@@ -71,12 +71,12 @@ export const ADD_ON_IDS = ['knee_rehab_day', 'abs_day'];
 export const SESSIONS: SessionTemplate[] = [
   {
     id: 'strength_a',
-    name: 'Strength A — Upper + Hinge',
+    name: 'Strength A — Upper: chest + back',
     short: 'Strength A',
     type: 'strength',
     minutes: 45,
-    focus: 'Chest, back, hamstrings, side delts, biceps',
-    why: 'Pairs a press and a row for balanced shoulders, with a hip hinge to train the posterior chain without loading the knee.',
+    focus: 'Chest, back, lats, shoulder stability, side delts',
+    why: 'Upper body only — legs have their own day. Pairs a press and a row for balanced shoulders, plus a pulldown and a light Y-raise for shoulder stability.',
     blocks: [
       WARMUP,
       {
@@ -96,8 +96,8 @@ export const SESSIONS: SessionTemplate[] = [
         items: [
           p('low_incline_db_press', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the row. Leave 2 good reps in reserve.' }),
           p('chest_supported_row', 3, 50, { repMin: 8, repMax: 12, startKg: 14, note: 'Pair 1 with the press.' }),
-          p('db_rdl', 3, 50, { repMin: 8, repMax: 10, startKg: 16, note: 'Pair 2 with the Y-raise.' }),
-          p('prone_y_raise', 3, 40, { repMin: 10, repMax: 12, note: 'Stability pick — pair 2 with the RDL. Very light or no weight, slow, pause at the top.' }),
+          p('neutral_pulldown', 3, 50, { repMin: 10, repMax: 12, startKg: 40, note: 'Pair 2 with the Y-raise.' }),
+          p('prone_y_raise', 3, 40, { repMin: 10, repMax: 12, note: 'Stability pick — pair 2 with the pulldown. Very light or no weight, slow, pause at the top.' }),
         ],
       },
       {
@@ -113,12 +113,12 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'strength_b',
-    name: 'Strength B — Glutes + Push/Pull',
+    name: 'Strength B — Upper: push + pull',
     short: 'Strength B',
     type: 'strength',
     minutes: 45,
-    focus: 'Glutes, hamstrings, chest, back, rear delts',
-    why: 'Builds the glutes and hamstrings with knee-friendly hip extension, plus a machine press and cable row that are easy on the shoulders.',
+    focus: 'Lats, chest, mid-back, shoulder stability, biceps',
+    why: 'Upper body only — legs have their own day. A pulldown with slow push-up-plus for shoulder-blade control, then a machine press and cable row that are easy on the shoulders.',
     blocks: [
       WARMUP,
       {
@@ -136,8 +136,8 @@ export const SESSIONS: SessionTemplate[] = [
         minutes: 20,
         note: PAIRS,
         items: [
-          p('hip_thrust', 3, 60, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with single-leg bridges. Bar + plates, or a hip thrust machine.' }),
-          p('single_leg_bridge', 2, 45, { repMin: 8, repMax: 12, perSide: true, note: 'Stability pick — pair 1 with the hip thrust. Slow, hips level, 2 s pause at the top.' }),
+          p('neutral_pulldown', 3, 50, { repMin: 8, repMax: 12, startKg: 40, note: 'Pair 1 with the push-up.' }),
+          p('incline_pushup', 2, 45, { repMin: 8, repMax: 12, note: 'Stability pick — pair 1 with the pulldown. Slow (3 s down); at the top push the floor away so your shoulder blades spread (push-up plus).' }),
           p('machine_chest_press', 3, 50, { repMin: 8, repMax: 12, startKg: 35, note: 'Pair 2 with the cable row.' }),
           p('seated_cable_row', 3, 50, { repMin: 10, repMax: 12, startKg: 45, note: 'Pair 2 with the chest press.' }),
         ],
@@ -155,12 +155,12 @@ export const SESSIONS: SessionTemplate[] = [
   },
   {
     id: 'strength_c',
-    name: 'Strength C — Upper + Hinge',
+    name: 'Strength C — Upper: shoulders + back',
     short: 'Strength C',
     type: 'strength',
     minutes: 45,
-    focus: 'Shoulders, back, glutes, triceps, rear delts',
-    why: 'Uses the landmine press as a shoulder-friendly alternative to overhead pressing, single-arm work to fix imbalances, and a light hinge.',
+    focus: 'Shoulders, back, rear delts, shoulder stability',
+    why: 'Upper body only — legs have their own day. The landmine press is a shoulder-friendly alternative to overhead pressing; single-arm work fixes imbalances; light face pulls for shoulder health.',
     blocks: [
       WARMUP,
       {
@@ -180,8 +180,8 @@ export const SESSIONS: SessionTemplate[] = [
         items: [
           p('landmine_press', 3, 30, { repMin: 8, repMax: 12, perSide: true, startKg: 10, note: 'Pair 1 with the row. Weight = plates added to the bar. Do both arms, then go straight to the row.' }),
           p('one_arm_db_row', 3, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 18, note: 'Pair 1 with the landmine press.' }),
-          p('kickstand_rdl', 3, 35, { repMin: 8, repMax: 10, perSide: true, startKg: 8, note: 'Stability pick — pair 2 with the pulldown. Light, 3 s down, feel the stretch.' }),
-          p('single_arm_pulldown', 2, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 15, note: 'Pair 2 with the kickstand RDL.' }),
+          p('face_pull', 3, 35, { repMin: 12, repMax: 15, startKg: 10, note: 'Stability pick — pair 2 with the pulldown. Light, slow, 2 s squeeze at the back.' }),
+          p('single_arm_pulldown', 2, 30, { repMin: 10, repMax: 12, perSide: true, startKg: 15, note: 'Pair 2 with the face pull.' }),
         ],
       },
       {

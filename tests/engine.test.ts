@@ -417,11 +417,20 @@ describe('weight sessions end with knee rehab and abs in turn', () => {
   });
 
   it('each weight session swaps one main lift for a light stability pick', () => {
-    const picks: Record<string, string> = { strength_a: 'prone_y_raise', strength_b: 'single_leg_bridge', strength_c: 'kickstand_rdl' };
+    const picks: Record<string, string> = { strength_a: 'prone_y_raise', strength_b: 'incline_pushup', strength_c: 'face_pull' };
     for (const [id, ex] of Object.entries(picks)) {
       const main = SESSION_MAP[id].blocks.find((b) => b.kind === 'main')!;
       expect(main.items.filter((i) => i.note?.startsWith('Stability pick'))).toHaveLength(1);
       expect(main.items.some((i) => i.exerciseId === ex)).toBe(true);
+    }
+  });
+
+  it('upper sessions have no leg exercises (legs have their own day)', () => {
+    const legMuscles = ['Quads', 'Glutes', 'Hamstrings'];
+    for (const id of STRENGTH_ROTATION) {
+      for (const b of SESSION_MAP[id].blocks.filter((x) => x.kind !== 'rehab')) {
+        for (const i of b.items) expect(getExercise(i.exerciseId).muscles.some((m) => legMuscles.includes(m)), `${id}: ${i.exerciseId}`).toBe(false);
+      }
     }
   });
 });
