@@ -234,7 +234,7 @@ export function SessionScreen({ sessionId, date }: { sessionId: string; date: st
 
       <Sheet open={logCardio} onClose={() => setLogCardio(false)} title={`Log ${session.short.toLowerCase()}`}>
         <ActivityForm
-          defaults={{ type: session.id === 'walk' ? 'walk' : session.id === 'bike_intervals' ? 'bike_intervals' : 'bike', minutes: session.minutes, date, sessionId: session.id }}
+          defaults={{ type: session.id === 'walk' ? 'walk' : session.id === 'hiit' ? 'hiit' : session.id === 'bike_intervals' ? 'bike_intervals' : 'bike', minutes: session.minutes, date, sessionId: session.id }}
           onDone={() => {
             setLogCardio(false);
             navigate('today');

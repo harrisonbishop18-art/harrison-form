@@ -433,5 +433,19 @@ describe('weight sessions end with knee rehab and abs in turn', () => {
       }
     }
   });
+
+  it('HIIT: occasional low-impact circuit with a guided timer, no knee-gated moves', () => {
+    const h = SESSION_MAP.hiit;
+    const iv = h.intervals!;
+    expect(iv.filter((x) => x.intensity === 'hard')).toHaveLength(16);
+    expect(iv.filter((x) => x.intensity === 'hard').every((x) => x.seconds === 40)).toBe(true);
+    const min = iv.reduce((t, x) => t + x.seconds, 0) / 60;
+    expect(min).toBeGreaterThan(18);
+    expect(min).toBeLessThan(28);
+    for (const b of h.blocks) for (const i of b.items) expect(getExercise(i.exerciseId).kneeGate).toBeFalsy();
+    // Optional, never the main plan for a day.
+    expect(WEEK_PLAN.some((d) => d.primary === 'hiit')).toBe(false);
+    expect(WEEK_PLAN.filter((d) => d.optional?.includes('hiit')).length).toBeGreaterThanOrEqual(1);
+  });
 });
 

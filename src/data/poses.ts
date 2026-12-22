@@ -364,6 +364,22 @@ export const POSES: Record<string, Pose> = {
     ],
   },
   stand: { frames: [STAND, STAND] },
+  kb_swing: {
+    hands: 'db',
+    caption: 'Hike back, snap the hips, bell floats to chest height',
+    frames: [
+      { h: [128, 56], n: [119, 61], p: [88, 80], k: [97, 102], a: [99, 125], t: [107, 126], e: [110, 80], w: [100, 96] },
+      S({ e: [116, 56], w: [130, 56] }),
+    ],
+  },
+  battle_ropes: {
+    props: '<path d="M120 74 Q140 60 156 80 T178 126" class="prop"/>',
+    caption: 'Hips back, knees soft, fast alternating waves',
+    frames: [
+      { h: [108, 42], n: [104, 53], p: [94, 86], k: [104, 104], a: [100, 125], t: [108, 126], e: [110, 68], w: [122, 64], e2: [110, 74], w2: [122, 84] },
+      { h: [108, 42], n: [104, 53], p: [94, 86], k: [104, 104], a: [100, 125], t: [108, 126], e: [110, 74], w: [122, 84], e2: [110, 68], w2: [122, 64] },
+    ],
+  },
   down_dog: {
     props: floorMat,
     caption: 'Hips high, long spine, heels reaching down',

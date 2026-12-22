@@ -1,4 +1,4 @@
-import type { PlanDay, Prescription, SessionBlock, SessionTemplate } from '../lib/types';
+import type { IntervalStep, PlanDay, Prescription, SessionBlock, SessionTemplate } from '../lib/types';
 
 /*
  Programme rationale (summarised in-app on the Train screen):
@@ -40,6 +40,29 @@ export const LEGS_ROTATION: Prescription[] = [
   p('reverse_lunge', 3, 75, { repMin: 8, repMax: 12, perSide: true, rotating: true }),
 ];
 const LEGS_NOTE = 'Rotates each session: leg press → leg curls → lunges.';
+
+/** HIIT: knee-friendly stations (no jumping, no deep knee bends). */
+const HIIT_MOVES = [
+  { id: 'hiit_bike_sprint', name: 'Bike sprint', cue: 'Seated, high resistance, spin hard.' },
+  { id: 'kb_swing', name: 'Kettlebell swing', cue: 'Snap the hips, soft knees, chest-height swing.' },
+  { id: 'battle_ropes', name: 'Battle ropes', cue: 'Fast alternating waves, hips back, knees soft.' },
+  { id: 'incline_pushup', name: 'Incline push-ups', cue: 'Steady, full range. Hands on a bench.' },
+];
+const ROUNDS = 4;
+const HIIT_STEPS: IntervalStep[] = [
+  { label: 'Warm-up', seconds: 180, intensity: 'easy', cue: 'Easy bike or brisk walk, then a few practice swings.' },
+  ...Array.from({ length: ROUNDS }).flatMap((_, r) =>
+    HIIT_MOVES.flatMap((m, i) => {
+      const lastOfRound = i === HIIT_MOVES.length - 1;
+      const next = lastOfRound ? HIIT_MOVES[0] : HIIT_MOVES[i + 1];
+      const steps: IntervalStep[] = [{ label: `${m.name} · round ${r + 1}/${ROUNDS}`, seconds: 40, intensity: 'hard', cue: `${m.cue} Effort 8/10.` }];
+      if (!(lastOfRound && r === ROUNDS - 1)) steps.push({ label: lastOfRound ? `Round rest — next: ${next.name}` : `Rest — next: ${next.name}`, seconds: lastOfRound ? 60 : 20, intensity: 'easy', cue: lastOfRound ? 'Walk it off, breathe, sip water.' : 'Breathe. Get set for the next move.' });
+      return steps;
+    }),
+  ),
+  { label: 'Cooldown', seconds: 120, intensity: 'easy', cue: 'Easy walk or spin. Let your heart rate come down.' },
+];
+const HIIT_MIN = Math.round(HIIT_STEPS.reduce((t, s) => t + s.seconds, 0) / 60);
 
 const PAIRS = 'Done in pairs to fit ~45 minutes: one set of the first exercise, rest, one set of its partner, rest, repeat. Rests shown are between those alternating sets.';
 
@@ -222,6 +245,25 @@ export const SESSIONS: SessionTemplate[] = [
     ],
   },
   {
+    id: 'hiit',
+    name: 'HIIT — Low-impact circuit',
+    short: 'HIIT',
+    type: 'cardio',
+    minutes: HIIT_MIN,
+    focus: 'Conditioning — no jumping',
+    why: 'An occasional hard, short circuit: 40 s on, 20 s off, 4 rounds. Every move is knee-friendly — no jumping, no deep knee bends — so it works the heart and lungs without loading the repaired tendon.',
+    blocks: [
+      {
+        kind: 'cardio',
+        title: 'Circuit · 4 rounds',
+        minutes: HIIT_MIN,
+        note: '3 min warm-up · 4 rounds of 40 s hard / 20 s rest through the 4 moves, 1 min between rounds · 2 min cooldown. Hard ≈ 8/10. Use the guided timer.',
+        items: HIIT_MOVES.map((m) => p(m.id, 4, 20, { seconds: 40 })),
+      },
+    ],
+    intervals: HIIT_STEPS,
+  },
+  {
     id: 'bike_steady',
     name: 'Steady bike — Easy aerobic ride',
     short: 'Steady bike',
@@ -373,9 +415,9 @@ export const STRENGTH_ROTATION = ['strength_a', 'strength_b', 'strength_c'];
 /** Weekly structure. 'strength' = next session in the A→B→C rotation. */
 export const WEEK_PLAN: PlanDay[] = [
   { weekday: 1, primary: 'strength', label: 'Strength' },
-  { weekday: 2, primary: 'bike_intervals', label: 'Bike intervals', optional: ['walk'] },
+  { weekday: 2, primary: 'bike_intervals', label: 'Bike intervals', optional: ['walk', 'hiit'] },
   { weekday: 3, primary: 'strength', label: 'Strength' },
-  { weekday: 4, primary: 'walk', label: 'Walk', optional: ['mobility'] },
+  { weekday: 4, primary: 'walk', label: 'Walk', optional: ['hiit'] },
   { weekday: 5, primary: 'strength', label: 'Strength' },
   { weekday: 6, primary: 'legs', label: 'Legs + physio', optional: ['bike_steady', 'pilates'] },
   { weekday: 0, primary: 'mobility', label: 'Recovery: stretch + yoga' },

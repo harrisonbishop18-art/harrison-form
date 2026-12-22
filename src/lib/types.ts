@@ -149,7 +149,7 @@ export interface WorkoutLog {
 }
 
 // ---------- Activities ----------
-export type ActivityType = 'walk' | 'run' | 'bike' | 'bike_intervals' | 'cross_trainer' | 'swim' | 'stretch' | 'pilates' | 'other';
+export type ActivityType = 'walk' | 'run' | 'bike' | 'bike_intervals' | 'hiit' | 'cross_trainer' | 'swim' | 'stretch' | 'pilates' | 'other';
 
 export interface ActivityLog {
   id: string;

@@ -153,6 +153,18 @@ export function IntervalScreen({ sessionId, date }: { sessionId: string; date: s
     }
   }, [idx, lastIdx, timer, finished, steps]);
 
+  // 3-2-1 countdown before each change.
+  const secLeft = Math.ceil(left);
+  const [lastCount, setLastCount] = useState(-1);
+  useEffect(() => {
+    if (!timer || timer.pausedAt || finished) return;
+    if (secLeft >= 1 && secLeft <= 3 && secLeft !== lastCount) {
+      beep(1, 880);
+      setLastCount(secLeft);
+    }
+    if (secLeft > 3 && lastCount !== -1) setLastCount(-1);
+  }, [secLeft, lastCount, timer, finished]);
+
   useWakeLock(!!timer && !timer.pausedAt);
   if (!session || !steps.length) return <div className="screen"><Header title="No timer for this session" /></div>;
 
@@ -185,15 +197,15 @@ export function IntervalScreen({ sessionId, date }: { sessionId: string; date: s
             </>
           )}
         </div>
-        <p className="tiny muted center">Keep FORM open with the screen on for the beeps. Stay seated for hard efforts and back off if your knee complains.</p>
+        <p className="tiny muted center">Keep FORM open with the screen on for the beeps (3-2-1 before each change). {sessionId === 'hiit' ? 'No jumping — every move is knee-friendly. Back off if your knee or shoulder complains.' : 'Stay seated for hard efforts and back off if your knee complains.'}</p>
       </div>
-      <Sheet open={logOpen} onClose={() => setLogOpen(false)} title="Log your ride">
+      <Sheet open={logOpen} onClose={() => setLogOpen(false)} title={sessionId === 'hiit' ? 'Log your HIIT' : 'Log your ride'}>
         <ActivityForm
-          defaults={{ type: sessionId === 'bike_intervals' ? 'bike_intervals' : 'bike', minutes: Math.max(1, Math.round(elapsed / 60)), date, sessionId, rpe: sessionId === 'bike_intervals' ? 7 : 5 }}
+          defaults={{ type: sessionId === 'hiit' ? 'hiit' : sessionId === 'bike_intervals' ? 'bike_intervals' : 'bike', minutes: Math.max(1, Math.round(elapsed / 60)), date, sessionId, rpe: sessionId === 'hiit' ? 8 : sessionId === 'bike_intervals' ? 7 : 5 }}
           onDone={() => {
             setTimer(null);
             setLogOpen(false);
-            toast('Nice work 🚴');
+            toast(sessionId === 'hiit' ? 'Nice work 🔥' : 'Nice work 🚴');
             navigate('today');
           }}
         />

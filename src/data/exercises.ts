@@ -555,6 +555,39 @@ export const EXERCISES: Exercise[] = [
     alternatives: ['db_rdl'],
   },
 
+  // ---------------- HIIT (knee-friendly) ----------------
+  {
+    id: 'hiit_bike_sprint',
+    name: 'Bike sprint',
+    muscles: ['Cardio', 'Legs'],
+    equipment: 'Stationary bike (or air bike)',
+    tracking: 'done',
+    pose: 'bike',
+    steps: ['Stay seated, add plenty of resistance.', 'Spin hard for the full 40 seconds — about 8/10.', 'Drop the resistance for the rest.'],
+    knee: 'Seated, smooth pedalling. Back off the resistance if the knee complains.',
+  },
+  {
+    id: 'kb_swing',
+    name: 'Kettlebell swing',
+    muscles: ['Glutes', 'Hamstrings', 'Cardio'],
+    equipment: 'Kettlebell (or one dumbbell held by the end)',
+    tracking: 'done',
+    pose: 'kb_swing',
+    steps: ['Feet shoulder-width, hike the bell back between your legs.', 'Snap your hips forward so it floats to chest height — arms just guide it.', 'Let it fall, hinge back, repeat. Start light.'],
+    cues: ['It’s a hinge, not a squat', 'Soft knees, flat back', 'Stand tall and squeeze at the top'],
+    knee: 'A hip hinge with soft knees — no deep bend. Stop if the front of the knee hurts.',
+  },
+  {
+    id: 'battle_ropes',
+    name: 'Battle ropes',
+    muscles: ['Shoulders', 'Arms', 'Cardio'],
+    equipment: 'Battle ropes (or slam ball / fast band pulls)',
+    tracking: 'done',
+    pose: 'battle_ropes',
+    steps: ['Athletic stance: hips back, knees soft, chest up.', 'Make fast alternating waves from the shoulders.', 'No ropes? Do fast alternating band pull-aparts or light ball slams.'],
+    shoulder: 'Keep the waves below shoulder height. Ease off if the shoulder pinches.',
+  },
+
   // ---------------- Recovery yoga ----------------
   {
     id: 'downward_dog',

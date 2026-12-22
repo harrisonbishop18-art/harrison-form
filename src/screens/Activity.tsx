@@ -11,6 +11,7 @@ export const ACTIVITY_TYPES: { v: ActivityType; l: string; icon: string; distanc
   { v: 'run', l: 'Run', icon: 'run', distance: true },
   { v: 'bike', l: 'Bike', icon: 'bike', distance: true },
   { v: 'bike_intervals', l: 'Bike intervals', icon: 'bike', distance: true },
+  { v: 'hiit', l: 'HIIT', icon: 'activity' },
   { v: 'cross_trainer', l: 'Cross-trainer', icon: 'activity' },
   { v: 'swim', l: 'Swim', icon: 'activity', distance: true },
   { v: 'stretch', l: 'Stretching', icon: 'stretch' },
